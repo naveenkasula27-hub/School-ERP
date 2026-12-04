@@ -40,10 +40,33 @@ import {
   RefreshCw,
   Ban,
   Headphones,
-  Instagram,
-  Facebook,
-  Linkedin,
 } from "lucide-react";
+
+function InstagramIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
+
+function FacebookIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z" />
+    </svg>
+  );
+}
 
 const trustStrip = [
   { icon: Cloud, label: "Cloud-Based" },
@@ -830,7 +853,7 @@ export default function MarketingHome() {
                 aria-label="UnityWebWorks on Instagram"
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white"
               >
-                <Instagram size={15} />
+                <InstagramIcon size={15} />
               </a>
               <a
                 href="https://facebook.com/unitywebworks"
@@ -839,7 +862,7 @@ export default function MarketingHome() {
                 aria-label="UnityWebWorks on Facebook"
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white"
               >
-                <Facebook size={15} />
+                <FacebookIcon size={15} />
               </a>
               <a
                 href="https://linkedin.com/company/unitywebworks"
@@ -848,7 +871,7 @@ export default function MarketingHome() {
                 aria-label="UnityWebWorks on LinkedIn"
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white"
               >
-                <Linkedin size={15} />
+                <LinkedinIcon size={15} />
               </a>
             </div>
           </div>
