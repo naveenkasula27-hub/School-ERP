@@ -1,0 +1,409 @@
+// School ERP — Phase 1 schema
+// Multi-tenant: every record (except User/School itself) belongs to one School.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Tenancy & Auth ----------
+
+model School {
+  id        String   @id @default(cuid())
+  name      String
+  city      String?
+  phone     String?
+  udiseCode String?
+  createdAt DateTime @default(now())
+
+  users      User[]
+  classes    Class[]
+  students   Student[]
+  staff      Staff[]
+  feeHeads   FeeHead[]
+  certificates Certificate[]
+  whatsappLogs WhatsAppLog[]
+  enquiries    Enquiry[]
+  subjects     Subject[]
+  routes       TransportRoute[]
+  books        Book[]
+  otpCodes     OtpCode[]
+}
+
+enum Role {
+  SUPER_ADMIN // you, platform owner
+  ADMIN       // school principal/admin
+  ACCOUNTANT
+  TEACHER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+
+  schoolId String?
+  school   School? @relation(fields: [schoolId], references: [id])
+
+  staffProfile Staff?
+}
+
+// ---------- Academic structure ----------
+
+model Class {
+  id       String @id @default(cuid())
+  name     String // e.g. "Class 6"
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id])
+
+  sections Section[]
+  feeStructures FeeStructure[]
+
+  @@unique([schoolId, name])
+}
+
+model Section {
+  id      String @id @default(cuid())
+  name    String // e.g. "A"
+  classId String
+  class   Class  @relation(fields: [classId], references: [id])
+
+  students   Student[]
+  attendance AttendanceRecord[]
+  timetableEntries TimetableEntry[]
+  homework   Homework[]
+
+  @@unique([classId, name])
+}
+
+// ---------- Students & Admissions ----------
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  TRANSFERRED
+  GRADUATED
+}
+
+model Student {
+  id              String        @id @default(cuid())
+  admissionNumber String
+  rollNumber      Int?
+  firstName       String
+  lastName        String?
+  dob             DateTime?
+  gender          String?
+  guardianName    String
+  guardianPhone   String
+  guardianEmail   String?
+  address         String?
+  admissionDate   DateTime      @default(now())
+  status          StudentStatus @default(ACTIVE)
+
+  schoolId  String
+  school    School  @relation(fields: [schoolId], references: [id])
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id])
+
+  routeId String?
+  route   TransportRoute? @relation(fields: [routeId], references: [id])
+
+  feePayments     FeePayment[]
+  attendanceEntries AttendanceEntry[]
+  certificates    Certificate[]
+  bookIssues      BookIssue[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([schoolId, admissionNumber])
+}
+
+// ---------- Fee Management ----------
+
+model FeeHead {
+  id       String @id @default(cuid())
+  name     String // e.g. "Tuition Fee", "Transport Fee"
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id])
+
+  structures FeeStructure[]
+}
+
+model FeeStructure {
+  id        String  @id @default(cuid())
+  classId   String
+  class     Class   @relation(fields: [classId], references: [id])
+  feeHeadId String
+  feeHead   FeeHead @relation(fields: [feeHeadId], references: [id])
+  amount    Float
+  dueDate   DateTime?
+  term      String? // e.g. "Term 1 2026-27"
+
+  @@unique([classId, feeHeadId, term])
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+  ONLINE
+}
+
+model FeePayment {
+  id          String      @id @default(cuid())
+  studentId   String
+  student     Student     @relation(fields: [studentId], references: [id])
+  amount      Float
+  mode        PaymentMode @default(CASH)
+  term        String?
+  feeHeadName String?
+  receiptNo   String      @unique
+  paidAt      DateTime    @default(now())
+  notes       String?
+}
+
+// ---------- Attendance ----------
+
+model AttendanceRecord {
+  id        String   @id @default(cuid())
+  sectionId String
+  section   Section  @relation(fields: [sectionId], references: [id])
+  date      DateTime
+  takenAt   DateTime @default(now())
+
+  entries AttendanceEntry[]
+
+  @@unique([sectionId, date])
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  HALF_DAY
+}
+
+model AttendanceEntry {
+  id                 String           @id @default(cuid())
+  attendanceRecordId String
+  attendanceRecord   AttendanceRecord @relation(fields: [attendanceRecordId], references: [id])
+  studentId          String
+  student            Student          @relation(fields: [studentId], references: [id])
+  status             AttendanceStatus
+  notifiedParent     Boolean          @default(false)
+
+  @@unique([attendanceRecordId, studentId])
+}
+
+// ---------- Staff ----------
+
+model Staff {
+  id         String  @id @default(cuid())
+  userId     String  @unique
+  user       User    @relation(fields: [userId], references: [id])
+  schoolId   String
+  school     School  @relation(fields: [schoolId], references: [id])
+  designation String?
+  phone      String?
+  isClassTeacherOf String? // Section id, optional
+}
+
+// ---------- Certificates ----------
+
+enum CertificateType {
+  BONAFIDE
+  TRANSFER
+  CHARACTER
+}
+
+model Certificate {
+  id        String          @id @default(cuid())
+  type      CertificateType
+  studentId String
+  student   Student         @relation(fields: [studentId], references: [id])
+  schoolId  String
+  school    School          @relation(fields: [schoolId], references: [id])
+  issuedAt  DateTime        @default(now())
+  content   String // rendered text/body of certificate
+}
+
+// ---------- WhatsApp automation log ----------
+
+enum WhatsAppMessageType {
+  FEE_REMINDER
+  ABSENCE_ALERT
+  ANNOUNCEMENT
+  AI_REPLY
+}
+
+model WhatsAppLog {
+  id        String              @id @default(cuid())
+  schoolId  String
+  school    School              @relation(fields: [schoolId], references: [id])
+  toPhone   String
+  type      WhatsAppMessageType
+  message   String
+  sentAt    DateTime            @default(now())
+  success   Boolean             @default(true)
+}
+
+// ---------- Admission CRM (Phase 2) ----------
+
+enum EnquirySource {
+  WEBSITE
+  WHATSAPP
+  WALK_IN
+  REFERRAL
+  PHONE
+  OTHER
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  VISIT_SCHEDULED
+  ADMITTED
+  LOST
+}
+
+model Enquiry {
+  id              String        @id @default(cuid())
+  schoolId        String
+  school          School        @relation(fields: [schoolId], references: [id])
+  childName       String
+  guardianName    String
+  phone           String
+  interestedClass String?
+  source          EnquirySource @default(OTHER)
+  status          EnquiryStatus @default(NEW)
+  notes           String?
+  createdAt       DateTime      @default(now())
+}
+
+// ---------- Timetable & Homework (Phase 2) ----------
+
+model Subject {
+  id       String @id @default(cuid())
+  name     String
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id])
+
+  timetableEntries TimetableEntry[]
+  homework         Homework[]
+
+  @@unique([schoolId, name])
+}
+
+enum Weekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+}
+
+model TimetableEntry {
+  id        String  @id @default(cuid())
+  sectionId String
+  section   Section @relation(fields: [sectionId], references: [id])
+  subjectId String
+  subject   Subject @relation(fields: [subjectId], references: [id])
+  day       Weekday
+  period    Int // 1, 2, 3...
+  teacherName String?
+
+  @@unique([sectionId, day, period])
+}
+
+model Homework {
+  id          String   @id @default(cuid())
+  sectionId   String
+  section     Section  @relation(fields: [sectionId], references: [id])
+  subjectId   String
+  subject     Subject  @relation(fields: [subjectId], references: [id])
+  title       String
+  description String?
+  dueDate     DateTime
+  createdAt   DateTime @default(now())
+}
+
+// ---------- Transport (Phase 2) ----------
+
+model TransportRoute {
+  id          String   @id @default(cuid())
+  schoolId    String
+  school      School   @relation(fields: [schoolId], references: [id])
+  name        String // e.g. "Route 1 - Kukatpally"
+  vehicleNumber String?
+  driverName  String?
+  driverPhone String?
+  feeAmount   Float    @default(0)
+
+  students Student[]
+
+  @@unique([schoolId, name])
+}
+
+// ---------- Library (Phase 2) ----------
+
+model Book {
+  id              String @id @default(cuid())
+  schoolId        String
+  school          School @relation(fields: [schoolId], references: [id])
+  title           String
+  author          String?
+  isbn            String?
+  totalCopies     Int    @default(1)
+  availableCopies Int    @default(1)
+
+  issues BookIssue[]
+}
+
+model BookIssue {
+  id         String    @id @default(cuid())
+  bookId     String
+  book       Book      @relation(fields: [bookId], references: [id])
+  studentId  String
+  student    Student   @relation(fields: [studentId], references: [id])
+  issuedAt   DateTime  @default(now())
+  dueDate    DateTime
+  returnedAt DateTime?
+}
+
+// ---------- Parent Portal auth ----------
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  code       String
+  schoolId   String
+  school     School    @relation(fields: [schoolId], references: [id])
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+// ---------- Marketing site: vendor-level leads (not scoped to any school) ----------
+
+model DemoRequest {
+  id              String   @id @default(cuid())
+  schoolName      String
+  contactPerson   String
+  mobile          String
+  email           String?
+  city            String
+  interestedIn    String
+  message         String?
+  status          String   @default("NEW")
+  createdAt       DateTime @default(now())
+}

@@ -1,0 +1,52 @@
+"use server";
+
+import { prisma } from "@/lib/prisma";
+import { requireSchoolId } from "@/lib/session";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+export async function createStudent(formData: FormData) {
+  const schoolId = await requireSchoolId();
+
+  const firstName = formData.get("firstName") as string;
+  const lastName = (formData.get("lastName") as string) || null;
+  const guardianName = formData.get("guardianName") as string;
+  const guardianPhone = formData.get("guardianPhone") as string;
+  const sectionId = (formData.get("sectionId") as string) || null;
+  const rollNumberRaw = formData.get("rollNumber") as string;
+  const enquiryId = (formData.get("enquiryId") as string) || null;
+
+  // Auto-generate the next admission number for this school.
+  const lastStudent = await prisma.student.findFirst({
+    where: { schoolId },
+    orderBy: { createdAt: "desc" },
+  });
+  const nextNumber = lastStudent
+    ? parseInt(lastStudent.admissionNumber.replace(/\D/g, ""), 10) + 1
+    : 1001;
+  const admissionNumber = `SPS${nextNumber}`;
+
+  await prisma.student.create({
+    data: {
+      admissionNumber,
+      firstName,
+      lastName,
+      guardianName,
+      guardianPhone,
+      sectionId,
+      rollNumber: rollNumberRaw ? parseInt(rollNumberRaw, 10) : null,
+      schoolId,
+    },
+  });
+
+  if (enquiryId) {
+    await prisma.enquiry.update({
+      where: { id: enquiryId },
+      data: { status: "ADMITTED" },
+    });
+    revalidatePath("/dashboard/enquiries");
+  }
+
+  revalidatePath("/dashboard/students");
+  redirect("/dashboard/students");
+}
