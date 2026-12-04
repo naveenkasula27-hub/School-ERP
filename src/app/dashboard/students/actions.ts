@@ -10,6 +10,8 @@ export async function createStudent(formData: FormData) {
 
   const firstName = formData.get("firstName") as string;
   const lastName = (formData.get("lastName") as string) || null;
+  const dobRaw = (formData.get("dob") as string) || null;
+  const gender = (formData.get("gender") as string) || null;
   const guardianName = formData.get("guardianName") as string;
   const guardianPhone = formData.get("guardianPhone") as string;
   const sectionId = (formData.get("sectionId") as string) || null;
@@ -31,6 +33,8 @@ export async function createStudent(formData: FormData) {
       admissionNumber,
       firstName,
       lastName,
+      dob: dobRaw ? new Date(dobRaw) : null,
+      gender,
       guardianName,
       guardianPhone,
       sectionId,

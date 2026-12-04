@@ -6,43 +6,44 @@ interface AssistantResult {
   matchedStudents: string[];
 }
 
-async function callClaude(systemPrompt: string, userMessage: string): Promise<string | null> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+async function callOpenAI(systemPrompt: string, userMessage: string): Promise<string | null> {
+  const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return null;
 
-  const model = process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
+  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
 
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
+        authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         model,
         max_tokens: 300,
-        system: systemPrompt,
-        messages: [{ role: "user", content: userMessage }],
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userMessage },
+        ],
       }),
     });
 
     if (!res.ok) {
-      console.error("Anthropic API error:", res.status, await res.text());
+      console.error("OpenAI API error:", res.status, await res.text());
       return null;
     }
 
     const data = await res.json();
-    const text = data?.content?.find((block: { type: string }) => block.type === "text")?.text;
+    const text = data?.choices?.[0]?.message?.content;
     return text ?? null;
   } catch (err) {
-    console.error("Anthropic API call failed:", err);
+    console.error("OpenAI API call failed:", err);
     return null;
   }
 }
 
-// Deterministic fallback used when no ANTHROPIC_API_KEY is configured,
+// Deterministic fallback used when no OPENAI_API_KEY is configured,
 // so the assistant is still demoable without external setup.
 function ruleBasedReply(message: string, context: string): string {
   const lower = message.toLowerCase();
@@ -58,7 +59,7 @@ function ruleBasedReply(message: string, context: string): string {
     const match = context.match(/Latest homework: ([^\n]+)/);
     return match ? `Homework — ${match[1]}` : "No homework assigned recently.";
   }
-  return "Thanks for your message. For detailed queries, please contact the school office. (Connect an ANTHROPIC_API_KEY to enable full AI replies.)";
+  return "Thanks for your message. For detailed queries, please contact the school office. (Connect an OPENAI_API_KEY to enable full AI replies.)";
 }
 
 export async function answerParentQuery(
@@ -114,7 +115,7 @@ export async function answerParentQuery(
 
   const systemPrompt = `You are a helpful school assistant replying to a parent on WhatsApp. Answer only using the data given below about their child/children. Be concise (2-3 sentences max), warm, and specific. If the question can't be answered from this data, politely direct them to contact the school office. Never invent information not present below.\n\n${context}`;
 
-  const aiReply = await callClaude(systemPrompt, message);
+  const aiReply = await callOpenAI(systemPrompt, message);
 
   return {
     reply: aiReply ?? ruleBasedReply(message, context),

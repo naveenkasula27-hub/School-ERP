@@ -67,6 +67,38 @@ export default async function NewStudentPage({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">
+              Date of Birth
+            </label>
+            <input
+              name="dob"
+              type="date"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              Gender
+            </label>
+            <select
+              name="gender"
+              defaultValue=""
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            >
+              <option value="">— Select —</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <p className="-mt-2 text-xs text-slate-400">
+          Required for UDISE+ government reporting — can be added later from the student&apos;s
+          profile if not available now.
+        </p>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
               Class / Section
             </label>
             <select

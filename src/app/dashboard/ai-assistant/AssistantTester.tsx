@@ -66,7 +66,7 @@ export function AssistantTester({
           </div>
           <div className="flex items-center gap-1 pl-6 text-xs text-slate-400">
             <User size={12} />
-            {state.usedAi ? "Answered by Claude AI" : "Rule-based fallback (set ANTHROPIC_API_KEY for full AI)"}
+            {state.usedAi ? "Answered by OpenAI" : "Rule-based fallback (set OPENAI_API_KEY for full AI)"}
           </div>
         </div>
       )}

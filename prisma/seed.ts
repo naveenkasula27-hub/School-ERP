@@ -77,17 +77,27 @@ async function main() {
   ];
   const guardianLast = ["Reddy", "Rao", "Kumar", "Sharma", "Naidu", "Verma"];
 
+  // Rough age-by-class, for a plausible date of birth (academic year starts June).
+  const classBaseAge: Record<string, number> = { "Class 6": 11, "Class 7": 12, "Class 8": 13 };
+
   let admissionCounter = 1001;
   for (const { section, cls } of sections) {
     for (let i = 0; i < 6; i++) {
       const firstName = firstNames[(admissionCounter + i) % firstNames.length];
       const lastName = guardianLast[(admissionCounter + i) % guardianLast.length];
+      const gender = (admissionCounter + i) % 2 === 0 ? "Male" : "Female";
+      const age = classBaseAge[cls.name] ?? 12;
+      const birthYear = 2026 - age;
+      const birthMonth = ((admissionCounter + i) % 12) + 1;
+      const birthDay = ((admissionCounter + i * 3) % 28) + 1;
       const student = await prisma.student.create({
         data: {
           admissionNumber: `SPS${admissionCounter}`,
           rollNumber: i + 1,
           firstName,
           lastName,
+          gender,
+          dob: new Date(Date.UTC(birthYear, birthMonth - 1, birthDay)),
           guardianName: `${lastName} Family`,
           guardianPhone: `+9198765${(10000 + admissionCounter).toString().slice(-5)}`,
           schoolId: school.id,

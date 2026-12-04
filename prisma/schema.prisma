@@ -54,6 +54,17 @@ model User {
   school   School? @relation(fields: [schoolId], references: [id])
 
   staffProfile Staff?
+  resetTokens  PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  token      String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
 }
 
 // ---------- Academic structure ----------

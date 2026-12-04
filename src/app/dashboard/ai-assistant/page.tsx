@@ -10,7 +10,7 @@ export default async function AiAssistantPage() {
     orderBy: { firstName: "asc" },
   });
 
-  const configured = !!process.env.ANTHROPIC_API_KEY;
+  const configured = !!process.env.OPENAI_API_KEY;
 
   const recentReplies = await prisma.whatsAppLog.findMany({
     where: { schoolId, type: "AI_REPLY" },
@@ -28,8 +28,8 @@ export default async function AiAssistantPage() {
 
       <div className={`mt-4 rounded-md px-4 py-3 text-sm ${configured ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}>
         {configured
-          ? "✓ Connected to Claude AI — replies below are generated live."
-          : "⚠ No ANTHROPIC_API_KEY set. Replies use a simple rule-based fallback until you add one to .env. Full AI reasoning (natural phrasing, follow-up questions, multiple children) needs the API key."}
+          ? "✓ Connected to OpenAI — replies below are generated live."
+          : "⚠ No OPENAI_API_KEY set. Replies use a simple rule-based fallback until you add one to .env. Full AI reasoning (natural phrasing, follow-up questions, multiple children) needs the API key."}
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-6">

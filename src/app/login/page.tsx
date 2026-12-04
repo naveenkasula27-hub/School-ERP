@@ -84,13 +84,15 @@ export default function LoginPage() {
           </button>
 
           <div className="space-y-2 pt-1 text-center">
-            <button
-              type="button"
-              className="text-sm text-blue-600 hover:underline"
-              onClick={() => alert("Demo mode — password reset isn't wired up yet. Use the pre-filled demo credentials.")}
-            >
+            <Link href="/login/forgot-password" className="text-sm text-blue-600 hover:underline">
               Forgot password?
-            </button>
+            </Link>
+            <p className="text-sm text-slate-500">
+              New school?{" "}
+              <Link href="/signup" className="text-blue-600 hover:underline">
+                Create an account
+              </Link>
+            </p>
             <div>
               <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-slate-600">
                 <ArrowLeft size={14} /> Back to Home
