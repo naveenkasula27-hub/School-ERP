@@ -40,6 +40,9 @@ import {
   RefreshCw,
   Ban,
   Headphones,
+  Instagram,
+  Facebook,
+  Linkedin,
 } from "lucide-react";
 
 const trustStrip = [
@@ -819,6 +822,35 @@ export default function MarketingHome() {
             <span className="mt-4 inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-orange-300">
               BUILD · GROW · AUTOMATE
             </span>
+            <div className="mt-4 flex items-center gap-3">
+              <a
+                href="https://instagram.com/unitywebworks"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="UnityWebWorks on Instagram"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white"
+              >
+                <Instagram size={15} />
+              </a>
+              <a
+                href="https://facebook.com/unitywebworks"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="UnityWebWorks on Facebook"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white"
+              >
+                <Facebook size={15} />
+              </a>
+              <a
+                href="https://linkedin.com/company/unitywebworks"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="UnityWebWorks on LinkedIn"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white"
+              >
+                <Linkedin size={15} />
+              </a>
+            </div>
           </div>
 
           <div>
