@@ -27,7 +27,6 @@ import {
   FileWarning,
   ShieldAlert,
   ClipboardX,
-  MapPin,
   Mail,
   Gift,
   Settings,
@@ -765,10 +764,9 @@ export default function MarketingHome() {
 
             <div className="space-y-4">
               {[
-                { icon: MapPin, title: "Registered Office", lines: ["Demo address — update before going live"] },
-                { icon: Mail, title: "Email Us", lines: ["hello@unitywebworks.example"] },
-                { icon: PhoneCall, title: "Call Us", lines: ["+91 00000 00000"] },
-                { icon: MessageCircle, title: "WhatsApp Support", lines: ["Available via +91 00000 00000"], accent: true },
+                { icon: Mail, title: "Email Us", lines: ["hello@unitywebworks.com"] },
+                { icon: PhoneCall, title: "Call Us", lines: ["+91 77290 69137"] },
+                { icon: MessageCircle, title: "WhatsApp Support", lines: ["Available via +91 77290 69137"], accent: true },
                 { icon: Clock, title: "Response Time", lines: ["We respond within 24 business hours"] },
                 { icon: Gift, title: "Free Trial", lines: ["Start your trial before any billing begins"] },
               ].map((c) => {
@@ -797,10 +795,6 @@ export default function MarketingHome() {
               <p className="rounded-xl bg-blue-50 p-3 text-xs text-slate-500">
                 Your information is kept strictly confidential and used only to contact you
                 regarding your demo request.
-              </p>
-              <p className="text-xs text-slate-400">
-                Demo placeholders — replace the office address, phone and email above with your
-                real details before sharing this publicly.
               </p>
             </div>
           </div>
@@ -854,13 +848,10 @@ export default function MarketingHome() {
             <h4 className="text-sm font-semibold text-white">Contact</h4>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-start gap-2 text-slate-400">
-                <MapPin size={15} className="mt-0.5 shrink-0" /> Demo address — update before going live
+                <Mail size={15} className="mt-0.5 shrink-0" /> hello@unitywebworks.com
               </li>
               <li className="flex items-start gap-2 text-slate-400">
-                <Mail size={15} className="mt-0.5 shrink-0" /> hello@unitywebworks.example
-              </li>
-              <li className="flex items-start gap-2 text-slate-400">
-                <PhoneCall size={15} className="mt-0.5 shrink-0" /> +91 00000 00000
+                <PhoneCall size={15} className="mt-0.5 shrink-0" /> +91 77290 69137
               </li>
             </ul>
           </div>
