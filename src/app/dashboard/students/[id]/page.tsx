@@ -9,11 +9,11 @@ export default async function StudentDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
   const { id } = await params;
 
-  const student = await prisma.student.findUnique({
-    where: { id },
+  const student = await prisma.student.findFirst({
+    where: { id, schoolId },
     include: {
       section: { include: { class: true } },
       feePayments: { orderBy: { paidAt: "desc" } },

@@ -26,20 +26,8 @@ export default function ForgotPasswordPage() {
         {state?.sent ? (
           <div className="space-y-4 px-8 py-6 text-center">
             <p className="text-sm text-slate-600">
-              If an account exists for that email, a reset link has been created.
+              If an account exists for that email, a reset link has been emailed to it.
             </p>
-
-            {state.resetUrl && (
-              <div className="rounded-md bg-amber-50 px-3 py-3 text-left text-xs text-amber-700">
-                Demo mode: no email service is connected yet, so the reset link is shown here
-                instead of being emailed. In production this would arrive in your inbox.
-                <div className="mt-2">
-                  <Link href={state.resetUrl} className="font-medium text-blue-600 underline break-all">
-                    {state.resetUrl}
-                  </Link>
-                </div>
-              </div>
-            )}
 
             <Link href="/login" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-slate-600">
               <ArrowLeft size={14} /> Back to Sign In

@@ -2,11 +2,11 @@
 
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { emailConfigured, sendEmail } from "@/lib/email";
 
 export type ForgotPasswordState = {
   error?: string;
   sent?: boolean;
-  resetUrl?: string;
 };
 
 export async function requestPasswordReset(
@@ -16,26 +16,27 @@ export async function requestPasswordReset(
   const email = (formData.get("email") as string | null)?.trim();
   if (!email) return { error: "Enter your email address." };
 
-  const user = await prisma.user.findUnique({ where: { email } });
+  // The link only ever goes to the account's inbox, never back to the browser.
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const baseUrl = host ? `https://${host}` : "http://localhost:3000";
+  if (!emailConfigured()) {
+    return { error: "Password reset by email isn't set up yet. Contact hello@unitywebworks.com." };
+  }
 
-  // Always say "sent" even if the account doesn't exist, so the form can't be
-  // used to check which emails are registered.
+  const user = await prisma.user.findUnique({ where: { email } });
+  // Same response either way, so the form doesn't reveal which emails exist.
   if (!user) return { sent: true };
 
   const token = crypto.randomBytes(32).toString("hex");
   await prisma.passwordResetToken.create({
-    data: {
-      token,
-      userId: user.id,
-      expiresAt: new Date(Date.now() + 30 * 60 * 1000), // 30 minutes
-    },
+    data: { token, userId: user.id, expiresAt: new Date(Date.now() + 30 * 60 * 1000) },
   });
 
-  return {
-    sent: true,
-    // Demo mode: no email service is connected, so the reset link is shown
-    // directly instead of being emailed. In production this would be sent to
-    // the user's inbox instead of returned here.
-    resetUrl: `/login/reset-password?token=${token}`,
-  };
+  await sendEmail(
+    user.email,
+    "Reset your School ERP password",
+    `Reset your password using this link (valid for 30 minutes):\n${baseUrl}/login/reset-password?token=${token}`
+  );
+
+  return { sent: true };
 }

@@ -57,7 +57,7 @@ export default async function AiAssistantPage() {
           Point your WhatsApp Business API (Meta Cloud API) or n8n inbound-message webhook at{" "}
           <code className="rounded bg-slate-100 px-1.5 py-0.5">POST /api/whatsapp-webhook</code>{" "}
           with <code className="rounded bg-slate-100 px-1.5 py-0.5">{"{ schoolId, phone, message }"}</code>.
-          It returns the AI&apos;s reply text for your WhatsApp sender step to deliver back to the parent —
+          The call needs the relay secret in its Authorization header. It returns the AI&apos;s reply text for your WhatsApp sender step to deliver back to the parent —
           the same pattern you&apos;ve already used for the n8n WhatsApp template sends.
         </p>
       </div>

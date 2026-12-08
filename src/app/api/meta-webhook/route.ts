@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { answerParentQuery } from "@/lib/ai-assistant";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
@@ -21,8 +22,27 @@ export async function GET(request: Request) {
   return new NextResponse("Forbidden", { status: 403 });
 }
 
+// Meta signs each delivery with the app secret. With no secret set, reject everything.
+function signedByMeta(raw: string, header: string | null) {
+  const secret = process.env.META_APP_SECRET;
+  if (!secret || !header) return false;
+  const expected = Buffer.from("sha256=" + crypto.createHmac("sha256", secret).update(raw).digest("hex"));
+  const received = Buffer.from(header);
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+}
+
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
+  const raw = await request.text();
+  if (!signedByMeta(raw, request.headers.get("x-hub-signature-256"))) {
+    return new NextResponse("Forbidden", { status: 403 });
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return new NextResponse("Bad request", { status: 400 });
+  }
 
   const change = body?.entry?.[0]?.changes?.[0]?.value;
   const phoneNumberId: string | undefined = change?.metadata?.phone_number_id;

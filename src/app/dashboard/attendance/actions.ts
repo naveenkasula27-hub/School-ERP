@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertSection } from "@/lib/ownership";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { revalidatePath } from "next/cache";
 
@@ -11,6 +12,7 @@ export async function markAttendance(formData: FormData) {
   const sectionId = formData.get("sectionId") as string;
   const dateStr = formData.get("date") as string;
   const date = new Date(dateStr);
+  await assertSection(schoolId, sectionId);
 
   const students = await prisma.student.findMany({
     where: { sectionId, status: "ACTIVE" },

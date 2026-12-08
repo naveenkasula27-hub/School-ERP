@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertRoute, assertStudent } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 
 export async function createRoute(formData: FormData) {
@@ -22,10 +23,13 @@ export async function createRoute(formData: FormData) {
 }
 
 export async function assignStudentToRoute(formData: FormData) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
 
   const studentId = formData.get("studentId") as string;
   const routeId = (formData.get("routeId") as string) || null;
+
+  await assertStudent(schoolId, studentId);
+  if (routeId) await assertRoute(schoolId, routeId);
 
   await prisma.student.update({
     where: { id: studentId },

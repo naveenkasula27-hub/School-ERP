@@ -11,6 +11,11 @@ export async function connectWhatsAppNumber(
 ) {
   const schoolId = await requireSchoolId();
 
+  const takenByAnother = await prisma.school.count({
+    where: { whatsappPhoneNumberId: phoneNumberId, id: { not: schoolId } },
+  });
+  if (takenByAnother) throw new Error("This number is already connected to another school.");
+
   await prisma.school.update({
     where: { id: schoolId },
     data: {

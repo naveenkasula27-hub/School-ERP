@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertEnquiry } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 
 export async function createEnquiry(formData: FormData) {
@@ -29,7 +30,7 @@ export async function createEnquiry(formData: FormData) {
 }
 
 export async function updateEnquiryStatus(formData: FormData) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
 
   const id = formData.get("id") as string;
   const status = formData.get("status") as
@@ -38,6 +39,8 @@ export async function updateEnquiryStatus(formData: FormData) {
     | "VISIT_SCHEDULED"
     | "ADMITTED"
     | "LOST";
+
+  await assertEnquiry(schoolId, id);
 
   await prisma.enquiry.update({
     where: { id },

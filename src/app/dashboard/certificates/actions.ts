@@ -10,7 +10,7 @@ export async function issueCertificate(formData: FormData) {
   const studentId = formData.get("studentId") as string;
   const type = formData.get("type") as string;
 
-  const student = await prisma.student.findUniqueOrThrow({ where: { id: studentId } });
+  const student = await prisma.student.findFirstOrThrow({ where: { id: studentId, schoolId } });
   const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
 
   const templates: Record<string, string> = {

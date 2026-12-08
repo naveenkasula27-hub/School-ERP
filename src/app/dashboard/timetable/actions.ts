@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertSection, assertSubjects } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 
 const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT"] as const;
@@ -16,8 +17,14 @@ export async function createSubject(formData: FormData) {
 }
 
 export async function saveTimetable(formData: FormData) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
   const sectionId = formData.get("sectionId") as string;
+  await assertSection(schoolId, sectionId);
+
+  const subjectIds = DAYS.flatMap((day) =>
+    PERIODS.map((period) => formData.get(`subject_${day}_${period}`) as string)
+  ).filter(Boolean);
+  await assertSubjects(schoolId, subjectIds);
 
   for (const day of DAYS) {
     for (const period of PERIODS) {

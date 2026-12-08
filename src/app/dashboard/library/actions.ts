@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertBook, assertStudent } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 
 export async function addBook(formData: FormData) {
@@ -24,10 +25,13 @@ export async function addBook(formData: FormData) {
 }
 
 export async function issueBook(formData: FormData) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
 
   const bookId = formData.get("bookId") as string;
   const studentId = formData.get("studentId") as string;
+
+  await assertBook(schoolId, bookId);
+  await assertStudent(schoolId, studentId);
 
   const book = await prisma.book.findUniqueOrThrow({ where: { id: bookId } });
   if (book.availableCopies < 1) {
@@ -50,10 +54,12 @@ export async function issueBook(formData: FormData) {
 }
 
 export async function returnBook(formData: FormData) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
 
   const issueId = formData.get("issueId") as string;
-  const issue = await prisma.bookIssue.findUniqueOrThrow({ where: { id: issueId } });
+  const issue = await prisma.bookIssue.findFirstOrThrow({
+    where: { id: issueId, returnedAt: null, book: { schoolId } },
+  });
 
   await prisma.$transaction([
     prisma.bookIssue.update({

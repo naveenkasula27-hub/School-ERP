@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertSection, assertSubjects } from "@/lib/ownership";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { revalidatePath } from "next/cache";
 
@@ -13,6 +14,9 @@ export async function createHomework(formData: FormData) {
   const title = formData.get("title") as string;
   const description = (formData.get("description") as string) || null;
   const dueDate = new Date(formData.get("dueDate") as string);
+
+  await assertSection(schoolId, sectionId);
+  await assertSubjects(schoolId, [subjectId]);
 
   const homework = await prisma.homework.create({
     data: { sectionId, subjectId, title, description, dueDate },

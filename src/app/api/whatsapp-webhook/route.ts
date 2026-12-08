@@ -12,6 +12,12 @@ import { answerParentQuery } from "@/lib/ai-assistant";
 // WhatsApp Business number instead of trusting the caller.)
 
 export async function POST(request: Request) {
+  // Relay callers (such as n8n) must send the shared secret. Closed when unset.
+  const secret = process.env.WHATSAPP_RELAY_SECRET;
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "Not authorised" }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => null);
 
   if (!body?.schoolId || !body?.phone || !body?.message) {

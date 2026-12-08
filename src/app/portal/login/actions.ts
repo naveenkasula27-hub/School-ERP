@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { signIn } from "@/auth";
 import { AuthError } from "next-auth";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
+import { isDemoSchool } from "@/lib/demo";
+import crypto from "crypto";
 
 export async function requestOtp(
   _prevState: { error?: string; sent?: boolean; devOtp?: string; phone?: string } | undefined,
@@ -19,7 +21,7 @@ export async function requestOtp(
     return { error: "No student found for this WhatsApp number. Please check with the school office." };
   }
 
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const code = crypto.randomInt(100000, 1000000).toString();
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
   await prisma.otpCode.create({
@@ -27,20 +29,25 @@ export async function requestOtp(
   });
 
   const message = `Your School ERP Parent Portal login code is ${code}. It expires in 5 minutes.`;
-  const result = await sendWhatsAppMessage(student.schoolId, phone, message);
+  const demo = await isDemoSchool(student.schoolId);
+  const result = demo ? null : await sendWhatsAppMessage(student.schoolId, phone, message);
+  const delivered = !!result && result.success && !result.simulated;
   await prisma.whatsAppLog.create({
     data: {
       schoolId: student.schoolId,
       toPhone: phone,
       type: "ANNOUNCEMENT",
-      message,
-      success: result.success,
+      // Staff and the portal can read this log, so the code is never stored in it.
+      message: "Parent Portal login code requested.",
+      success: demo || delivered,
     },
   });
 
-  // Once a school's real WhatsApp number is connected, the OTP is delivered
-  // there and devOtp is omitted; until then it's surfaced here for the demo.
-  return { sent: true, devOtp: result.simulated ? code : undefined, phone };
+  if (!demo && !delivered) {
+    return { error: "We couldn't send the code on WhatsApp. Please contact the school office." };
+  }
+
+  return { sent: true, devOtp: demo ? code : undefined, phone };
 }
 
 export async function verifyOtp(

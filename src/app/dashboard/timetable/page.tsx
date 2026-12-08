@@ -33,7 +33,9 @@ export default async function TimetablePage({
   const allSections = classes.flatMap((c) =>
     c.sections.map((s) => ({ ...s, className: c.name }))
   );
-  const selectedSectionId = params.sectionId || allSections[0]?.id;
+  const selectedSectionId = allSections.some((s) => s.id === params.sectionId)
+    ? params.sectionId
+    : allSections[0]?.id;
 
   const entries = selectedSectionId
     ? await prisma.timetableEntry.findMany({ where: { sectionId: selectedSectionId } })

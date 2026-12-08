@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertEnquiry, assertSection } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -17,6 +18,9 @@ export async function createStudent(formData: FormData) {
   const sectionId = (formData.get("sectionId") as string) || null;
   const rollNumberRaw = formData.get("rollNumber") as string;
   const enquiryId = (formData.get("enquiryId") as string) || null;
+
+  if (sectionId) await assertSection(schoolId, sectionId);
+  if (enquiryId) await assertEnquiry(schoolId, enquiryId);
 
   // Auto-generate the next admission number for this school.
   const lastStudent = await prisma.student.findFirst({

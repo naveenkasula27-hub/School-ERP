@@ -20,7 +20,9 @@ export default async function AttendancePage({
     c.sections.map((s) => ({ ...s, className: c.name }))
   );
 
-  const selectedSectionId = params.sectionId || allSections[0]?.id;
+  const selectedSectionId = allSections.some((s) => s.id === params.sectionId)
+    ? params.sectionId
+    : allSections[0]?.id;
   const selectedDate = params.date || new Date().toISOString().slice(0, 10);
 
   const students = selectedSectionId

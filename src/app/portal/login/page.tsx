@@ -59,11 +59,13 @@ export default function ParentLoginPage() {
           <form action={verifyAction} className="space-y-4">
             <input type="hidden" name="phone" value={phone} />
 
-            <div className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700">
-              Demo mode: WhatsApp sending isn&apos;t connected yet, so your code is shown here
-              instead of being delivered. In production this arrives on WhatsApp.
-              <div className="mt-1 font-mono text-sm font-semibold">{otpState?.devOtp}</div>
-            </div>
+            {otpState?.devOtp && (
+              <div className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                Demo school: your code is shown here
+                instead of being sent. For real schools it arrives on WhatsApp.
+                <div className="mt-1 font-mono text-sm font-semibold">{otpState?.devOtp}</div>
+              </div>
+            )}
 
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">

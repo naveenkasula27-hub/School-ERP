@@ -2,16 +2,19 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { assertStudent } from "@/lib/ownership";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { revalidatePath } from "next/cache";
 
 export async function recordPayment(formData: FormData) {
-  await requireSchoolId();
+  const schoolId = await requireSchoolId();
 
   const studentId = formData.get("studentId") as string;
   const amount = parseFloat(formData.get("amount") as string);
   const mode = formData.get("mode") as string;
   const term = (formData.get("term") as string) || null;
+
+  await assertStudent(schoolId, studentId);
 
   const receiptNo = `RCPT-${Date.now()}`;
 
@@ -33,8 +36,8 @@ export async function sendFeeReminder(formData: FormData) {
   const schoolId = await requireSchoolId();
   const studentId = formData.get("studentId") as string;
 
-  const student = await prisma.student.findUniqueOrThrow({
-    where: { id: studentId },
+  const student = await prisma.student.findFirstOrThrow({
+    where: { id: studentId, schoolId },
   });
 
   const message = `Dear Parent, this is a reminder that the school fee for ${student.firstName} is pending. Please pay at the school office or online at your earliest convenience.`;
@@ -59,7 +62,7 @@ export async function sendBulkFeeReminders(studentIds: string[]) {
   const schoolId = await requireSchoolId();
 
   const students = await prisma.student.findMany({
-    where: { id: { in: studentIds } },
+    where: { id: { in: studentIds }, schoolId },
   });
 
   for (const student of students) {
