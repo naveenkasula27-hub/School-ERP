@@ -13,7 +13,7 @@ function csvEscape(value: string | number | null | undefined) {
 export async function GET() {
   const session = await auth();
   const schoolId = session?.user?.schoolId;
-  if (!schoolId) {
+  if (!schoolId || session.user.role === "PARENT") {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 

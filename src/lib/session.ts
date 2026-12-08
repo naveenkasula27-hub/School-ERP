@@ -1,15 +1,23 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 
-export async function isSchoolAdmin() {
+async function hasRole(...roles: string[]) {
   const session = await auth();
-  const role = session?.user?.role;
-  return role === "ADMIN" || role === "SUPER_ADMIN";
+  return roles.includes(session?.user?.role ?? "");
+}
+
+export async function isSchoolAdmin() {
+  return hasRole("ADMIN", "SUPER_ADMIN");
+}
+
+export async function canManageFees() {
+  return hasRole("ADMIN", "SUPER_ADMIN", "ACCOUNTANT");
 }
 
 export async function requireSchoolId() {
   const session = await auth();
-  if (!session?.user?.schoolId) {
+  // Parents carry a schoolId too, so staff pages and actions must turn them away.
+  if (!session?.user?.schoolId || session.user.role === "PARENT") {
     redirect("/login");
   }
   return session.user.schoolId;

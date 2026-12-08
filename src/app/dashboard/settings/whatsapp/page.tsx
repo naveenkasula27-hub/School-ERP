@@ -1,11 +1,14 @@
 import { prisma } from "@/lib/prisma";
-import { requireSchoolId } from "@/lib/session";
+import { isSchoolAdmin, requireSchoolId } from "@/lib/session";
 import { disconnectWhatsAppNumber } from "./actions";
 import ConnectWhatsAppButton from "./ConnectWhatsAppButton";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 
 export default async function WhatsAppSettingsPage() {
   const schoolId = await requireSchoolId();
+  if (!(await isSchoolAdmin())) {
+    return <p className="text-sm text-slate-500">Only a school admin can change WhatsApp settings.</p>;
+  }
   const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
   const appId = process.env.NEXT_PUBLIC_META_APP_ID;
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID;

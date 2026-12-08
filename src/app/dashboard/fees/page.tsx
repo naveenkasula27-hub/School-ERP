@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
-import { requireSchoolId } from "@/lib/session";
+import { canManageFees, requireSchoolId } from "@/lib/session";
 import { recordPayment, sendFeeReminder } from "./actions";
 import { MessageCircle } from "lucide-react";
 
 export default async function FeesPage() {
   const schoolId = await requireSchoolId();
+  const canEdit = await canManageFees();
 
   const students = await prisma.student.findMany({
     where: { schoolId, status: "ACTIVE" },
@@ -36,6 +37,12 @@ export default async function FeesPage() {
         Term 1 2026-27 — class-wise fee structures applied automatically.
       </p>
 
+      {!canEdit && (
+        <p className="mt-2 text-sm text-amber-600">
+          View only. An admin or accountant can record payments and send reminders.
+        </p>
+      )}
+
       <div className="mt-6 grid grid-cols-3 gap-4">
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <div className="text-sm text-slate-500">Total Expected</div>
@@ -66,8 +73,8 @@ export default async function FeesPage() {
               <th className="px-4 py-3 font-medium">Expected</th>
               <th className="px-4 py-3 font-medium">Paid</th>
               <th className="px-4 py-3 font-medium">Due</th>
-              <th className="px-4 py-3 font-medium">Record Payment</th>
-              <th className="px-4 py-3 font-medium">WhatsApp</th>
+              {canEdit && <th className="px-4 py-3 font-medium">Record Payment</th>}
+              {canEdit && <th className="px-4 py-3 font-medium">WhatsApp</th>}
             </tr>
           </thead>
           <tbody>
@@ -99,50 +106,54 @@ export default async function FeesPage() {
                     <span className="text-slate-400">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <form action={recordPayment} className="flex items-center gap-1">
-                    <input type="hidden" name="studentId" value={student.id} />
-                    <input type="hidden" name="term" value="Term 1 2026-27" />
-                    <input
-                      name="amount"
-                      type="number"
-                      placeholder="₹"
-                      required
-                      className="w-20 rounded-md border border-slate-300 px-2 py-1 text-xs"
-                    />
-                    <select
-                      name="mode"
-                      className="rounded-md border border-slate-300 px-1 py-1 text-xs"
-                    >
-                      <option value="CASH">Cash</option>
-                      <option value="UPI">UPI</option>
-                      <option value="CARD">Card</option>
-                      <option value="BANK_TRANSFER">Bank</option>
-                      <option value="ONLINE">Online</option>
-                    </select>
-                    <button
-                      type="submit"
-                      className="rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white hover:bg-slate-700"
-                    >
-                      Save
-                    </button>
-                  </form>
-                </td>
-                <td className="px-4 py-3">
-                  {due > 0 ? (
-                    <form action={sendFeeReminder}>
-                      <input type="hidden" name="studentId" value={student.id} />
-                      <button
-                        type="submit"
-                        className="flex items-center gap-1 rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 hover:bg-green-100"
-                      >
-                        <MessageCircle size={12} /> Remind
-                      </button>
-                    </form>
-                  ) : (
-                    <span className="text-xs text-slate-300">Paid up</span>
-                  )}
-                </td>
+                {canEdit && (
+                  <>
+                    <td className="px-4 py-3">
+                      <form action={recordPayment} className="flex items-center gap-1">
+                        <input type="hidden" name="studentId" value={student.id} />
+                        <input type="hidden" name="term" value="Term 1 2026-27" />
+                        <input
+                          name="amount"
+                          type="number"
+                          placeholder="₹"
+                          required
+                          className="w-20 rounded-md border border-slate-300 px-2 py-1 text-xs"
+                        />
+                        <select
+                          name="mode"
+                          className="rounded-md border border-slate-300 px-1 py-1 text-xs"
+                        >
+                          <option value="CASH">Cash</option>
+                          <option value="UPI">UPI</option>
+                          <option value="CARD">Card</option>
+                          <option value="BANK_TRANSFER">Bank</option>
+                          <option value="ONLINE">Online</option>
+                        </select>
+                        <button
+                          type="submit"
+                          className="rounded-md bg-slate-900 px-2 py-1 text-xs font-medium text-white hover:bg-slate-700"
+                        >
+                          Save
+                        </button>
+                      </form>
+                    </td>
+                    <td className="px-4 py-3">
+                      {due > 0 ? (
+                        <form action={sendFeeReminder}>
+                          <input type="hidden" name="studentId" value={student.id} />
+                          <button
+                            type="submit"
+                            className="flex items-center gap-1 rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 hover:bg-green-100"
+                          >
+                            <MessageCircle size={12} /> Remind
+                          </button>
+                        </form>
+                      ) : (
+                        <span className="text-xs text-slate-300">Paid up</span>
+                      )}
+                    </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>

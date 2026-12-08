@@ -1,13 +1,19 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireSchoolId } from "@/lib/session";
+import { canManageFees, requireSchoolId } from "@/lib/session";
 import { assertStudent } from "@/lib/ownership";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { revalidatePath } from "next/cache";
 
-export async function recordPayment(formData: FormData) {
+async function requireFeeAccess() {
   const schoolId = await requireSchoolId();
+  if (!(await canManageFees())) throw new Error("Only an admin or accountant can do this.");
+  return schoolId;
+}
+
+export async function recordPayment(formData: FormData) {
+  const schoolId = await requireFeeAccess();
 
   const studentId = formData.get("studentId") as string;
   const amount = parseFloat(formData.get("amount") as string);
@@ -33,7 +39,7 @@ export async function recordPayment(formData: FormData) {
 }
 
 export async function sendFeeReminder(formData: FormData) {
-  const schoolId = await requireSchoolId();
+  const schoolId = await requireFeeAccess();
   const studentId = formData.get("studentId") as string;
 
   const student = await prisma.student.findFirstOrThrow({
@@ -59,7 +65,7 @@ export async function sendFeeReminder(formData: FormData) {
 }
 
 export async function sendBulkFeeReminders(studentIds: string[]) {
-  const schoolId = await requireSchoolId();
+  const schoolId = await requireFeeAccess();
 
   const students = await prisma.student.findMany({
     where: { id: { in: studentIds }, schoolId },

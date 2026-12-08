@@ -1,15 +1,21 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireSchoolId } from "@/lib/session";
+import { isSchoolAdmin, requireSchoolId } from "@/lib/session";
 import { revalidatePath } from "next/cache";
+
+async function requireAdminSchoolId() {
+  const schoolId = await requireSchoolId();
+  if (!(await isSchoolAdmin())) throw new Error("Only a school admin can change WhatsApp settings.");
+  return schoolId;
+}
 
 export async function connectWhatsAppNumber(
   phoneNumberId: string,
   wabaId: string,
   displayNumber?: string
 ) {
-  const schoolId = await requireSchoolId();
+  const schoolId = await requireAdminSchoolId();
 
   const takenByAnother = await prisma.school.count({
     where: { whatsappPhoneNumberId: phoneNumberId, id: { not: schoolId } },
@@ -31,7 +37,7 @@ export async function connectWhatsAppNumber(
 }
 
 export async function disconnectWhatsAppNumber() {
-  const schoolId = await requireSchoolId();
+  const schoolId = await requireAdminSchoolId();
 
   await prisma.school.update({
     where: { id: schoolId },

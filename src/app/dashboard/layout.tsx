@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Bot,
   Settings,
+  KeyRound,
 } from "lucide-react";
 
 const navGroups = [
@@ -55,7 +56,8 @@ const navGroups = [
   {
     label: "Settings",
     items: [
-      { href: "/dashboard/settings/whatsapp", label: "Connect WhatsApp", icon: Settings },
+      { href: "/dashboard/settings/whatsapp", label: "Connect WhatsApp", icon: Settings, adminOnly: true },
+      { href: "/dashboard/settings/password", label: "Change Password", icon: KeyRound },
     ],
   },
 ];
@@ -66,6 +68,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const session = await auth();
+  const isAdmin = session?.user?.role === "ADMIN" || session?.user?.role === "SUPER_ADMIN";
 
   return (
     <div className="flex min-h-screen bg-slate-50">
@@ -85,7 +88,7 @@ export default async function DashboardLayout({
                   {group.label}
                 </div>
               )}
-              {group.items.map((item) => {
+              {group.items.filter((item) => isAdmin || !("adminOnly" in item)).map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
