@@ -1,22 +1,20 @@
 import { prisma } from "@/lib/prisma";
+import { GRAPH } from "@/lib/meta";
+import { open } from "@/lib/secret-box";
+import { normalizePhone } from "@/lib/phone";
 
-// Sends a WhatsApp message on behalf of a specific school, using that
-// school's own WhatsApp Business phone number (connected via Meta Embedded
-// Signup — see /dashboard/settings/whatsapp). All connected numbers share
-// one platform-level System User access token (WHATSAPP_SYSTEM_USER_TOKEN),
-// which Meta grants access to every number a school connects through our
-// Tech Provider app.
+// Sends a WhatsApp message from the school's own connected number, using the access
+// token saved when the school connected. Numbers connected before tokens were saved
+// fall back to the platform System User token.
 //
-// If a school hasn't connected a WhatsApp number yet, this falls back to a
-// simulated send (same honest-demo pattern used for OTP and password reset)
-// so every feature still works end-to-end before a school's number is live.
+// If a school hasn't connected a number yet, the send is simulated so every feature
+// still works end-to-end before a school's number is live.
 export async function sendWhatsAppMessage(schoolId: string, toPhone: string, message: string) {
-  const token = process.env.WHATSAPP_SYSTEM_USER_TOKEN;
-
   const school = await prisma.school.findUnique({
     where: { id: schoolId },
-    select: { whatsappPhoneNumberId: true },
+    select: { whatsappPhoneNumberId: true, whatsappToken: true },
   });
+  const token = open(school?.whatsappToken) ?? process.env.WHATSAPP_SYSTEM_USER_TOKEN;
 
   if (!token || !school?.whatsappPhoneNumberId) {
     return { success: true, simulated: true };
@@ -24,7 +22,7 @@ export async function sendWhatsAppMessage(schoolId: string, toPhone: string, mes
 
   try {
     const res = await fetch(
-      `https://graph.facebook.com/v21.0/${school.whatsappPhoneNumberId}/messages`,
+      `${GRAPH}/${school.whatsappPhoneNumberId}/messages`,
       {
         method: "POST",
         headers: {
@@ -33,7 +31,7 @@ export async function sendWhatsAppMessage(schoolId: string, toPhone: string, mes
         },
         body: JSON.stringify({
           messaging_product: "whatsapp",
-          to: toPhone.replace(/\D/g, ""),
+          to: normalizePhone(toPhone),
           type: "text",
           text: { body: message },
         }),

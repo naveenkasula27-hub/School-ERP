@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { normalizePhone } from "@/lib/phone";
 
 interface AssistantResult {
   reply: string;
@@ -67,8 +68,16 @@ export async function answerParentQuery(
   guardianPhone: string,
   message: string
 ): Promise<AssistantResult> {
+  // WhatsApp sends "9198...", while schools type "+91 98..." or just the 10 digits.
+  const wanted = normalizePhone(guardianPhone);
+  const active = await prisma.student.findMany({
+    where: { schoolId, status: "ACTIVE" },
+    select: { id: true, guardianPhone: true },
+  });
+  const ids = active.filter((s) => wanted && normalizePhone(s.guardianPhone) === wanted).map((s) => s.id);
+
   const students = await prisma.student.findMany({
-    where: { schoolId, guardianPhone, status: "ACTIVE" },
+    where: { schoolId, id: { in: ids } },
     include: {
       section: { include: { class: true, homework: { orderBy: { createdAt: "desc" }, take: 1, include: { subject: true } } } },
       feePayments: true,

@@ -37,6 +37,15 @@ export default async function WhatsAppSettingsPage() {
                   Connected {school.whatsappConnectedAt.toLocaleString("en-IN")}
                 </p>
               )}
+              {!school.whatsappToken && (
+                <p className="mt-3 text-xs text-amber-600">
+                  Setup isn&apos;t finished, so parents&apos; messages won&apos;t arrive. Disconnect, then
+                  connect again.
+                </p>
+              )}
+              {school.whatsappSetupNote && (
+                <p className="mt-3 text-xs text-amber-600">{school.whatsappSetupNote}</p>
+              )}
               <form action={disconnectWhatsAppNumber} className="mt-4">
                 <button type="submit" className="text-xs font-medium text-red-600 hover:underline">
                   Disconnect

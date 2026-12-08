@@ -26,8 +26,29 @@ export default function ConnectWhatsAppButton({
   appId?: string;
   configId?: string;
 }) {
-  const [status, setStatus] = useState<"idle" | "connecting" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "connecting">("idle");
+  const [error, setError] = useState("");
   const sdkReady = useRef(false);
+  // The code and the ids arrive separately, in either order.
+  const signup = useRef<{ code?: string; phoneNumberId?: string; wabaId?: string }>({});
+
+  function fail(message: string) {
+    setError(message);
+    setStatus("idle");
+  }
+
+  async function finishIfReady() {
+    const { code, phoneNumberId, wabaId } = signup.current;
+    if (!code || !phoneNumberId || !wabaId) return;
+    signup.current = {};
+    try {
+      const result = await connectWhatsAppNumber({ code, phoneNumberId, wabaId });
+      if (result.error) fail(result.error);
+      else window.location.reload();
+    } catch {
+      fail("Something went wrong while connecting. Please try again.");
+    }
+  }
 
   useEffect(() => {
     if (!appId || window.FB) {
@@ -36,7 +57,7 @@ export default function ConnectWhatsAppButton({
     }
 
     window.fbAsyncInit = function () {
-      window.FB!.init({ appId, autoLogAppEvents: true, xfbml: true, version: "v21.0" });
+      window.FB!.init({ appId, autoLogAppEvents: true, xfbml: true, version: "v27.0" });
       sdkReady.current = true;
     };
 
@@ -49,9 +70,9 @@ export default function ConnectWhatsAppButton({
 
   useEffect(() => {
     function handleMessage(event: MessageEvent) {
-      if (!event.origin.endsWith("facebook.com")) return;
+      if (!/^https:\/\/([a-z0-9-]+\.)*facebook\.com$/.test(event.origin)) return;
 
-      let data: Record<string, unknown>;
+      let data: { type?: string; event?: string; data?: Record<string, string> };
       try {
         data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
       } catch {
@@ -59,16 +80,18 @@ export default function ConnectWhatsAppButton({
       }
 
       if (data?.type !== "WA_EMBEDDED_SIGNUP") return;
+      const details = data.data ?? {};
 
-      if (data.event === "FINISH" || data.event === "FINISH_ONLY_WABA") {
-        const payload = (data.data ?? {}) as { phone_number_id?: string; waba_id?: string };
-        if (payload.phone_number_id && payload.waba_id) {
-          connectWhatsAppNumber(payload.phone_number_id, payload.waba_id).then(() => {
-            window.location.reload();
-          });
-        } else {
-          setStatus("error");
+      if (data.event?.startsWith("FINISH")) {
+        if (!details.phone_number_id || !details.waba_id) {
+          fail("No phone number was added. Please connect again and choose a number.");
+          return;
         }
+        signup.current.phoneNumberId = details.phone_number_id;
+        signup.current.wabaId = details.waba_id;
+        finishIfReady();
+      } else if (data.event === "ERROR" || details.error_message) {
+        fail(details.error_message || "Meta reported an error. Please try again.");
       } else if (data.event === "CANCEL") {
         setStatus("idle");
       }
@@ -79,20 +102,30 @@ export default function ConnectWhatsAppButton({
   }, []);
 
   function openSignup() {
-    if (!appId || !configId || !window.FB) return;
+    if (!appId || !configId) return;
+    if (!window.FB) {
+      setError("Meta's sign-in is still loading or is blocked by the browser. Try again.");
+      return;
+    }
+    setError("");
     setStatus("connecting");
+    signup.current = {};
 
     window.FB.login(
-      () => {
-        // The actual phone_number_id/waba_id arrive via the message-event
-        // listener above, not this callback — this just fires when the
-        // popup closes either way.
+      (response) => {
+        const code = response.authResponse?.code;
+        if (!code) {
+          setStatus("idle");
+          return;
+        }
+        signup.current.code = code;
+        finishIfReady();
       },
       {
         config_id: configId,
         response_type: "code",
         override_default_response_type: true,
-        extras: { sessionInfoVersion: "3" },
+        extras: { setup: {}, sessionInfoVersion: "3" },
       }
     );
   }
@@ -109,11 +142,7 @@ export default function ConnectWhatsAppButton({
       >
         {status === "connecting" ? "Waiting for Meta..." : "Connect WhatsApp Number"}
       </button>
-      {status === "error" && (
-        <p className="mt-2 text-xs text-red-600">
-          Didn&apos;t receive the expected details from Meta. Please try again.
-        </p>
-      )}
+      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
     </div>
   );
 }

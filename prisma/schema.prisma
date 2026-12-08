@@ -26,6 +26,9 @@ model School {
   whatsappWabaId        String?
   whatsappDisplayNumber String?
   whatsappConnectedAt   DateTime?
+  whatsappToken         String? // encrypted, see src/lib/secret-box.ts
+  whatsappPin           String? // encrypted two-step verification PIN
+  whatsappSetupNote     String? // setup warning shown on the settings page
 
   users      User[]
   classes    Class[]

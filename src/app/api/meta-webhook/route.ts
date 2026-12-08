@@ -1,14 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { answerParentQuery } from "@/lib/ai-assistant";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
+import { takeAttempt } from "@/lib/rate-limit";
 
-// Real Meta WhatsApp Cloud API webhook — set this as the Callback URL under
-// Meta > your app > WhatsApp > Configuration > Webhooks, subscribed to the
-// "messages" field. Each school's own phone_number_id (saved when they
-// connect via /dashboard/settings/whatsapp) is used to find which school an
-// inbound message belongs to.
+// Meta WhatsApp Cloud API webhook. Connecting a number (/dashboard/settings/whatsapp)
+// points that school's WhatsApp account here, without touching the app-wide webhook
+// other products use. The phone_number_id tells which school a message belongs to.
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -44,39 +43,46 @@ export async function POST(request: Request) {
     return new NextResponse("Bad request", { status: 400 });
   }
 
-  const change = body?.entry?.[0]?.changes?.[0]?.value;
-  const phoneNumberId: string | undefined = change?.metadata?.phone_number_id;
-  const incoming = change?.messages?.[0];
-
-  // Status callbacks (delivered/read receipts) and non-message changes have
-  // no `messages` array — nothing to reply to, just acknowledge.
-  if (!phoneNumberId || !incoming) {
-    return NextResponse.json({ ok: true });
+  type Incoming = { from?: string; text?: { body?: string } };
+  const batches: { phoneNumberId: string; messages: Incoming[] }[] = [];
+  for (const entry of body?.entry ?? []) {
+    for (const change of entry?.changes ?? []) {
+      const phoneNumberId = change?.value?.metadata?.phone_number_id;
+      // Delivery and read receipts have no `messages` array.
+      const messages = change?.value?.messages;
+      if (phoneNumberId && messages?.length) batches.push({ phoneNumberId, messages });
+    }
   }
 
-  const fromPhone: string = incoming.from;
-  const text: string = incoming.text?.body ?? "";
-
-  const school = await prisma.school.findFirst({
-    where: { whatsappPhoneNumberId: phoneNumberId },
+  // Meta retries slow deliveries, which would send duplicate replies, so acknowledge first.
+  after(async () => {
+    for (const { phoneNumberId, messages } of batches) {
+      const school = await prisma.school.findFirst({ where: { whatsappPhoneNumberId: phoneNumberId } });
+      if (!school) continue;
+      for (const incoming of messages) {
+        await reply(school.id, incoming.from, incoming.text?.body);
+      }
+    }
   });
 
-  if (!school || !text) {
-    return NextResponse.json({ ok: true });
-  }
+  return NextResponse.json({ ok: true });
+}
 
-  const result = await answerParentQuery(school.id, fromPhone, text);
-  const sendResult = await sendWhatsAppMessage(school.id, fromPhone, result.reply);
+async function reply(schoolId: string, fromPhone?: string, text?: string) {
+  if (!fromPhone || !text) return;
+  // Caps AI cost if one number floods the school.
+  if (!(await takeAttempt([{ key: `wa-reply:${schoolId}:${fromPhone}`, max: 20 }]))) return;
+
+  const result = await answerParentQuery(schoolId, fromPhone, text);
+  const sendResult = await sendWhatsAppMessage(schoolId, fromPhone, result.reply);
 
   await prisma.whatsAppLog.create({
     data: {
-      schoolId: school.id,
+      schoolId,
       toPhone: fromPhone,
       type: "AI_REPLY",
       message: result.reply,
       success: sendResult.success,
     },
   });
-
-  return NextResponse.json({ ok: true });
 }
