@@ -1,39 +1,51 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireSchoolId } from "@/lib/session";
+import { isSchoolAdmin, requireSchoolId } from "@/lib/session";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 
-export async function createStaff(formData: FormData) {
+const ROLES = ["TEACHER", "ACCOUNTANT", "ADMIN"] as const;
+
+type CreateStaffState = { error?: string; created?: { email: string; password: string } };
+
+export async function createStaff(
+  _prevState: CreateStaffState | undefined,
+  formData: FormData
+): Promise<CreateStaffState> {
   const schoolId = await requireSchoolId();
+  if (!(await isSchoolAdmin())) {
+    return { error: "Only a school admin can add staff accounts." };
+  }
 
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const designation = formData.get("designation") as string;
-  const phone = formData.get("phone") as string;
-  const role = formData.get("role") as string;
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const designation = String(formData.get("designation") ?? "");
+  const phone = String(formData.get("phone") ?? "");
+  const role = ROLES.find((r) => r === formData.get("role"));
 
-  const passwordHash = await bcrypt.hash("welcome123", 10);
+  if (!name || !email || !role) {
+    return { error: "Enter a name, email and role." };
+  }
+  if (await prisma.user.findUnique({ where: { email } })) {
+    return { error: "An account with this email already exists." };
+  }
 
-  const user = await prisma.user.create({
+  const password = crypto.randomBytes(9).toString("base64url");
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  await prisma.user.create({
     data: {
       name,
       email,
       passwordHash,
-      role: role as "ADMIN" | "ACCOUNTANT" | "TEACHER",
+      role,
       schoolId,
-    },
-  });
-
-  await prisma.staff.create({
-    data: {
-      userId: user.id,
-      schoolId,
-      designation,
-      phone,
+      staffProfile: { create: { schoolId, designation, phone } },
     },
   });
 
   revalidatePath("/dashboard/staff");
+  return { created: { email, password } };
 }

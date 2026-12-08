@@ -410,6 +410,16 @@ model OtpCode {
   createdAt  DateTime  @default(now())
 }
 
+// ---------- Login / OTP attempt limits ----------
+
+model AuthAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
 // ---------- Marketing site: vendor-level leads (not scoped to any school) ----------
 
 model DemoRequest {

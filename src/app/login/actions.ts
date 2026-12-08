@@ -18,7 +18,7 @@ export async function loginAction(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: "Invalid email or password." };
+      return { error: "Invalid email or password. After 5 wrong tries, wait 15 minutes." };
     }
     throw error;
   }

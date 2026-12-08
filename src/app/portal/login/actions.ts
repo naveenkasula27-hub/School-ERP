@@ -6,12 +6,22 @@ import { AuthError } from "next-auth";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { isDemoSchool } from "@/lib/demo";
 import crypto from "crypto";
+import { headers } from "next/headers";
+import { clientIp, takeAttempt } from "@/lib/rate-limit";
 
 export async function requestOtp(
   _prevState: { error?: string; sent?: boolean; devOtp?: string; phone?: string } | undefined,
   formData: FormData
 ) {
   const phone = formData.get("phone") as string;
+
+  const allowed = await takeAttempt([
+    { key: `otp-send:${phone}`, max: 5 },
+    { key: `otp-send-ip:${clientIp(await headers())}`, max: 20 },
+  ]);
+  if (!allowed) {
+    return { error: "Too many code requests. Please wait 15 minutes and try again." };
+  }
 
   const student = await prisma.student.findFirst({
     where: { guardianPhone: phone, status: "ACTIVE" },
@@ -65,7 +75,7 @@ export async function verifyOtp(
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      return { error: "Invalid or expired code. Please request a new one." };
+      return { error: "Invalid or expired code. After 5 wrong tries, wait 15 minutes." };
     }
     throw error;
   }

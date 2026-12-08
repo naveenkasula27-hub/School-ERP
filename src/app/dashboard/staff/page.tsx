@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { requireSchoolId } from "@/lib/session";
-import { createStaff } from "./actions";
+import { isSchoolAdmin, requireSchoolId } from "@/lib/session";
+import { AddStaffForm } from "./AddStaffForm";
 
 export default async function StaffPage() {
   const schoolId = await requireSchoolId();
+  const canAddStaff = await isSchoolAdmin();
 
   const staff = await prisma.staff.findMany({
     where: { schoolId },
@@ -56,49 +57,13 @@ export default async function StaffPage() {
           </table>
         </div>
 
-        <form action={createStaff} className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 h-fit">
-          <h2 className="text-sm font-semibold text-slate-900">Add Staff</h2>
-          <input
-            name="name"
-            placeholder="Full name"
-            required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            name="email"
-            type="email"
-            placeholder="Email (login)"
-            required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            name="phone"
-            placeholder="Phone"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            name="designation"
-            placeholder="Designation (e.g. Class Teacher)"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          />
-          <select
-            name="role"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-          >
-            <option value="TEACHER">Teacher</option>
-            <option value="ACCOUNTANT">Accountant</option>
-            <option value="ADMIN">Admin</option>
-          </select>
-          <button
-            type="submit"
-            className="w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Add Staff
-          </button>
-          <p className="text-xs text-slate-400">
-            Default password: welcome123 (ask them to change it after first login).
+        {canAddStaff ? (
+          <AddStaffForm />
+        ) : (
+          <p className="h-fit rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">
+            Only a school admin can add staff accounts.
           </p>
-        </form>
+        )}
       </div>
     </div>
   );
