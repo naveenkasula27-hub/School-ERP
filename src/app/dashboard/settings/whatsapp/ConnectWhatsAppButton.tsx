@@ -1,40 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { connectWhatsAppNumber } from "./actions";
 
-// Opens Meta's Embedded Signup popup for this app and waits for the
-// WA_EMBEDDED_SIGNUP postMessage event Meta sends back with the school's
-// new phone_number_id and waba_id, then saves them against this school.
-export default function ConnectWhatsAppButton({ signupUrl }: { signupUrl?: string }) {
+declare global {
+  interface Window {
+    FB?: {
+      init: (opts: Record<string, unknown>) => void;
+      login: (
+        callback: (response: { authResponse?: { code?: string } }) => void,
+        opts: Record<string, unknown>
+      ) => void;
+    };
+    fbAsyncInit?: () => void;
+  }
+}
+
+// Loads Meta's JS SDK and uses FB.login with the WhatsApp Embedded Signup
+// config (not a plain window.open link — only the SDK popup actually sends
+// back the WA_EMBEDDED_SIGNUP postMessage event with phone_number_id/waba_id).
+export default function ConnectWhatsAppButton({
+  appId,
+  configId,
+}: {
+  appId?: string;
+  configId?: string;
+}) {
   const [status, setStatus] = useState<"idle" | "connecting" | "error">("idle");
+  const sdkReady = useRef(false);
 
-  function openSignup() {
-    if (!signupUrl) return;
-    setStatus("connecting");
+  useEffect(() => {
+    if (!appId || window.FB) {
+      if (window.FB) sdkReady.current = true;
+      return;
+    }
 
-    const popup = window.open(signupUrl, "whatsapp_signup", "width=600,height=720");
+    window.fbAsyncInit = function () {
+      window.FB!.init({ appId, autoLogAppEvents: true, xfbml: true, version: "v21.0" });
+      sdkReady.current = true;
+    };
 
+    const script = document.createElement("script");
+    script.src = "https://connect.facebook.net/en_US/sdk.js";
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+  }, [appId]);
+
+  useEffect(() => {
     function handleMessage(event: MessageEvent) {
-      // TEMP DEBUG: log every message event so we can see exactly what
-      // Meta's popup sends back, regardless of origin/shape.
-      console.log("[whatsapp-signup] message event", event.origin, event.data);
-
       if (!event.origin.endsWith("facebook.com")) return;
 
       let data: Record<string, unknown>;
       try {
         data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
       } catch {
-        console.log("[whatsapp-signup] could not parse event.data as JSON");
         return;
       }
 
-      if (data?.type !== "WA_EMBEDDED_SIGNUP") {
-        console.log("[whatsapp-signup] ignoring non-signup message, type =", data?.type);
-        return;
-      }
-      window.removeEventListener("message", handleMessage);
+      if (data?.type !== "WA_EMBEDDED_SIGNUP") return;
 
       if (data.event === "FINISH" || data.event === "FINISH_ONLY_WABA") {
         const payload = (data.data ?? {}) as { phone_number_id?: string; waba_id?: string };
@@ -45,22 +69,42 @@ export default function ConnectWhatsAppButton({ signupUrl }: { signupUrl?: strin
         } else {
           setStatus("error");
         }
-      } else {
+      } else if (data.event === "CANCEL") {
         setStatus("idle");
       }
-
-      popup?.close();
     }
 
     window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
+
+  function openSignup() {
+    if (!appId || !configId || !window.FB) return;
+    setStatus("connecting");
+
+    window.FB.login(
+      () => {
+        // The actual phone_number_id/waba_id arrive via the message-event
+        // listener above, not this callback — this just fires when the
+        // popup closes either way.
+      },
+      {
+        config_id: configId,
+        response_type: "code",
+        override_default_response_type: true,
+        extras: { sessionInfoVersion: "3" },
+      }
+    );
   }
+
+  const disabled = !appId || !configId || status === "connecting";
 
   return (
     <div>
       <button
         type="button"
         onClick={openSignup}
-        disabled={!signupUrl || status === "connecting"}
+        disabled={disabled}
         className="rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
       >
         {status === "connecting" ? "Waiting for Meta..." : "Connect WhatsApp Number"}

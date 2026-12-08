@@ -7,7 +7,8 @@ import { CheckCircle2, MessageCircle } from "lucide-react";
 export default async function WhatsAppSettingsPage() {
   const schoolId = await requireSchoolId();
   const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
-  const signupUrl = process.env.NEXT_PUBLIC_WHATSAPP_SIGNUP_URL;
+  const appId = process.env.NEXT_PUBLIC_META_APP_ID;
+  const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID;
 
   return (
     <div className="max-w-xl">
@@ -50,11 +51,12 @@ export default async function WhatsAppSettingsPage() {
                 account and pick or create a number.
               </p>
               <div className="mt-4">
-                <ConnectWhatsAppButton signupUrl={signupUrl} />
+                <ConnectWhatsAppButton appId={appId} configId={configId} />
               </div>
-              {!signupUrl && (
+              {(!appId || !configId) && (
                 <p className="mt-2 text-xs text-amber-600">
-                  Embedded Signup isn&apos;t configured yet — set NEXT_PUBLIC_WHATSAPP_SIGNUP_URL.
+                  Embedded Signup isn&apos;t configured yet — set NEXT_PUBLIC_META_APP_ID and
+                  NEXT_PUBLIC_META_CONFIG_ID.
                 </p>
               )}
             </div>
