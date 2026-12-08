@@ -16,16 +16,24 @@ export default function ConnectWhatsAppButton({ signupUrl }: { signupUrl?: strin
     const popup = window.open(signupUrl, "whatsapp_signup", "width=600,height=720");
 
     function handleMessage(event: MessageEvent) {
+      // TEMP DEBUG: log every message event so we can see exactly what
+      // Meta's popup sends back, regardless of origin/shape.
+      console.log("[whatsapp-signup] message event", event.origin, event.data);
+
       if (!event.origin.endsWith("facebook.com")) return;
 
       let data: Record<string, unknown>;
       try {
         data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
       } catch {
+        console.log("[whatsapp-signup] could not parse event.data as JSON");
         return;
       }
 
-      if (data?.type !== "WA_EMBEDDED_SIGNUP") return;
+      if (data?.type !== "WA_EMBEDDED_SIGNUP") {
+        console.log("[whatsapp-signup] ignoring non-signup message, type =", data?.type);
+        return;
+      }
       window.removeEventListener("message", handleMessage);
 
       if (data.event === "FINISH" || data.event === "FINISH_ONLY_WABA") {
