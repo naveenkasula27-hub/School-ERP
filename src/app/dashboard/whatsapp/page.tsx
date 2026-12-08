@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import Link from "next/link";
 
 const typeLabel: Record<string, string> = {
   FEE_REMINDER: "Fee Reminder",
@@ -18,18 +19,36 @@ const typeColor: Record<string, string> = {
 export default async function WhatsAppLogPage() {
   const schoolId = await requireSchoolId();
 
-  const logs = await prisma.whatsAppLog.findMany({
-    where: { schoolId },
-    orderBy: { sentAt: "desc" },
-    take: 100,
-  });
+  const [logs, school] = await Promise.all([
+    prisma.whatsAppLog.findMany({
+      where: { schoolId },
+      orderBy: { sentAt: "desc" },
+      take: 100,
+    }),
+    prisma.school.findUniqueOrThrow({ where: { id: schoolId } }),
+  ]);
 
   return (
     <div>
       <h1 className="text-2xl font-semibold text-slate-900">WhatsApp Automation Log</h1>
       <p className="mt-1 text-sm text-slate-500">
         Every automated message sent to parents — fee reminders, absence alerts, announcements.
-        Connect a real WhatsApp Business API key to switch this from simulated to live sending.
+      </p>
+      <p className="mt-2 text-sm">
+        {school.whatsappPhoneNumberId ? (
+          <span className="text-green-700">
+            ✓ Sending live via your connected WhatsApp number
+            {school.whatsappDisplayNumber ? ` (${school.whatsappDisplayNumber})` : ""}.
+          </span>
+        ) : (
+          <span className="text-amber-600">
+            ⚠ No WhatsApp number connected yet — messages below are simulated.{" "}
+            <Link href="/dashboard/settings/whatsapp" className="underline">
+              Connect one now
+            </Link>
+            .
+          </span>
+        )}
       </p>
 
       <div className="mt-6 space-y-2">

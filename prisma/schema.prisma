@@ -21,6 +21,12 @@ model School {
   udiseCode String?
   createdAt DateTime @default(now())
 
+  // Per-school WhatsApp Business number, connected via Meta Embedded Signup.
+  whatsappPhoneNumberId String?
+  whatsappWabaId        String?
+  whatsappDisplayNumber String?
+  whatsappConnectedAt   DateTime?
+
   users      User[]
   classes    Class[]
   students   Student[]

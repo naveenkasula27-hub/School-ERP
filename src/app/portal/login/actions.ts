@@ -3,11 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { signIn } from "@/auth";
 import { AuthError } from "next-auth";
-
-async function sendViaWhatsApp(toPhone: string, message: string) {
-  // TODO: replace with real WhatsApp Business API call (Meta Cloud API / n8n webhook)
-  return { success: true };
-}
+import { sendWhatsAppMessage } from "@/lib/whatsapp";
 
 export async function requestOtp(
   _prevState: { error?: string; sent?: boolean; devOtp?: string; phone?: string } | undefined,
@@ -31,20 +27,20 @@ export async function requestOtp(
   });
 
   const message = `Your School ERP Parent Portal login code is ${code}. It expires in 5 minutes.`;
-  await sendViaWhatsApp(phone, message);
+  const result = await sendWhatsAppMessage(student.schoolId, phone, message);
   await prisma.whatsAppLog.create({
     data: {
       schoolId: student.schoolId,
       toPhone: phone,
       type: "ANNOUNCEMENT",
       message,
-      success: true,
+      success: result.success,
     },
   });
 
-  // No real WhatsApp sending is wired up yet, so the code is surfaced here
-  // for the demo. In production, remove `devOtp` from the response.
-  return { sent: true, devOtp: code, phone };
+  // Once a school's real WhatsApp number is connected, the OTP is delivered
+  // there and devOtp is omitted; until then it's surfaced here for the demo.
+  return { sent: true, devOtp: result.simulated ? code : undefined, phone };
 }
 
 export async function verifyOtp(

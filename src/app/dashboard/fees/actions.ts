@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireSchoolId } from "@/lib/session";
+import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { revalidatePath } from "next/cache";
 
 export async function recordPayment(formData: FormData) {
@@ -28,13 +29,6 @@ export async function recordPayment(formData: FormData) {
   revalidatePath(`/dashboard/students/${studentId}`);
 }
 
-// Simulated WhatsApp send — logs the message. Swap the inner `sendViaWhatsApp`
-// call for a real WhatsApp Business API request once credentials are set up.
-async function sendViaWhatsApp(toPhone: string, message: string) {
-  // TODO: replace with real WhatsApp Business API call (Meta Cloud API / n8n webhook)
-  return { success: true };
-}
-
 export async function sendFeeReminder(formData: FormData) {
   const schoolId = await requireSchoolId();
   const studentId = formData.get("studentId") as string;
@@ -45,7 +39,7 @@ export async function sendFeeReminder(formData: FormData) {
 
   const message = `Dear Parent, this is a reminder that the school fee for ${student.firstName} is pending. Please pay at the school office or online at your earliest convenience.`;
 
-  const result = await sendViaWhatsApp(student.guardianPhone, message);
+  const result = await sendWhatsAppMessage(schoolId, student.guardianPhone, message);
 
   await prisma.whatsAppLog.create({
     data: {
@@ -70,7 +64,7 @@ export async function sendBulkFeeReminders(studentIds: string[]) {
 
   for (const student of students) {
     const message = `Dear Parent, this is a reminder that the school fee for ${student.firstName} is pending. Please pay at the school office or online at your earliest convenience.`;
-    const result = await sendViaWhatsApp(student.guardianPhone, message);
+    const result = await sendWhatsAppMessage(schoolId, student.guardianPhone, message);
     await prisma.whatsAppLog.create({
       data: {
         schoolId,

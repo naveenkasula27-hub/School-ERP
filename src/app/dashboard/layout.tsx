@@ -16,6 +16,7 @@ import {
   Library,
   ShieldCheck,
   Bot,
+  Settings,
 } from "lucide-react";
 
 const navGroups = [
@@ -49,6 +50,12 @@ const navGroups = [
     label: "AI & Moat",
     items: [
       { href: "/dashboard/ai-assistant", label: "AI Assistant", icon: Bot },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { href: "/dashboard/settings/whatsapp", label: "Connect WhatsApp", icon: Settings },
     ],
   },
 ];
