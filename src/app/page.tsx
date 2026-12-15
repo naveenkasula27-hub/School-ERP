@@ -173,7 +173,7 @@ const securityItems = [
 const faqs = [
   {
     q: "Is WhatsApp sending actually live in this demo?",
-    a: "Not yet — this demo simulates WhatsApp delivery and shows you exactly what would be sent (the OTP, fee reminders, alerts), logged in the system. Connecting a real WhatsApp Business API number is a configuration step, not a rebuild.",
+    a: "Yes. Each school connects its own WhatsApp Business number through a one-click Meta sign-in, and OTPs, fee reminders and alerts go out for real from that number — not simulated.",
   },
   {
     q: "Do parents need to install an app?",
@@ -912,8 +912,12 @@ export default function MarketingHome() {
           </div>
         </div>
 
-        <div className="mx-auto mt-12 max-w-6xl border-t border-white/10 pt-6 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} UnityWebWorks School ERP. Built BUILD · GROW · AUTOMATE.
+        <div className="mx-auto mt-12 flex max-w-6xl flex-col items-center gap-3 border-t border-white/10 pt-6 text-center text-xs text-slate-500 sm:flex-row sm:justify-between">
+          <span>© {new Date().getFullYear()} UnityWebWorks School ERP. Built BUILD · GROW · AUTOMATE.</span>
+          <span className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white">Terms of Service</Link>
+          </span>
         </div>
       </footer>
     </div>
