@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "School ERP",
+  title: "School ERP, Parent Communication & Automation Software",
   description: "Admissions, fees, attendance and WhatsApp automation for schools.",
 };
 
