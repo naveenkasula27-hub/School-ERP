@@ -6,7 +6,7 @@ import { auth } from "@/auth";
 // (WHATSAPP_SYSTEM_USER_TOKEN, from the SaaS Messaging app).
 export const UWW_NUMBER = {
   phoneNumberId: process.env.UWW_WHATSAPP_PHONE_ID || "1386787104521744",
-  wabaId: process.env.UWW_WHATSAPP_WABA_ID || "1477956534211932",
+  wabaId: process.env.UWW_WHATSAPP_WABA_ID || "1674732254237538",
 };
 
 // Only the logins listed in UWW_NUMBER_ADMIN_EMAILS (comma separated) may do this.
