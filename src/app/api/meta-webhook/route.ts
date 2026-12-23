@@ -74,6 +74,8 @@ async function reply(schoolId: string, fromPhone?: string, text?: string) {
   if (!(await takeAttempt([{ key: `wa-reply:${schoolId}:${fromPhone}`, max: 20 }]))) return;
 
   const result = await answerParentQuery(schoolId, fromPhone, text);
+  // The number may be shared with other UnityWebWorks products, so only parents get a reply.
+  if (result.matchedStudents.length === 0) return;
   const sendResult = await sendWhatsAppMessage(schoolId, fromPhone, result.reply);
 
   await prisma.whatsAppLog.create({
