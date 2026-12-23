@@ -1,10 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { isSchoolAdmin, requireSchoolId } from "@/lib/session";
-import { disconnectWhatsAppNumber } from "./actions";
+import { connectUwwNumber, disconnectWhatsAppNumber } from "./actions";
 import ConnectWhatsAppButton from "./ConnectWhatsAppButton";
+import { UWW_NUMBER, canUseUwwNumber } from "@/lib/uww-number";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 
-export default async function WhatsAppSettingsPage() {
+export default async function WhatsAppSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const schoolId = await requireSchoolId();
   if (!(await isSchoolAdmin())) {
     return <p className="text-sm text-slate-500">Only a school admin can change WhatsApp settings.</p>;
@@ -12,6 +17,9 @@ export default async function WhatsAppSettingsPage() {
   const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
   const appId = process.env.NEXT_PUBLIC_META_APP_ID;
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID;
+  const onUwwNumber = school.whatsappPhoneNumberId === UWW_NUMBER.phoneNumberId;
+  const showUwwOption = await canUseUwwNumber();
+  const { error } = await searchParams;
 
   return (
     <div className="max-w-xl">
@@ -37,7 +45,12 @@ export default async function WhatsAppSettingsPage() {
                   Connected {school.whatsappConnectedAt.toLocaleString("en-IN")}
                 </p>
               )}
-              {!school.whatsappToken && (
+              {onUwwNumber && (
+                <p className="mt-3 text-xs text-slate-500">
+                  Using the UnityWebWorks number. Only saved parents get replies.
+                </p>
+              )}
+              {!school.whatsappToken && !onUwwNumber && (
                 <p className="mt-3 text-xs text-amber-600">
                   Setup isn&apos;t finished, so parents&apos; messages won&apos;t arrive. Disconnect, then
                   connect again.
@@ -71,6 +84,20 @@ export default async function WhatsAppSettingsPage() {
                   NEXT_PUBLIC_META_CONFIG_ID.
                 </p>
               )}
+              {showUwwOption && (
+                <form action={connectUwwNumber} className="mt-4 border-t border-slate-100 pt-4">
+                  <p className="text-xs text-slate-500">
+                    For the UnityWebWorks demo school only.
+                  </p>
+                  <button
+                    type="submit"
+                    className="mt-2 rounded-md border border-green-600 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50"
+                  >
+                    Use UnityWebWorks number
+                  </button>
+                </form>
+              )}
+              {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
             </div>
           </div>
         )}

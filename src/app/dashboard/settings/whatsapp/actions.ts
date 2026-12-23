@@ -11,7 +11,9 @@ import {
   unsubscribeWebhook,
 } from "@/lib/meta";
 import { open, seal } from "@/lib/secret-box";
+import { UWW_NUMBER, canUseUwwNumber } from "@/lib/uww-number";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import crypto from "crypto";
 
 const NOT_ADMIN = "Only a school admin can change WhatsApp settings.";
@@ -83,6 +85,55 @@ export async function connectWhatsAppNumber(input: {
 
   revalidatePath("/dashboard/settings/whatsapp");
   return {};
+}
+
+// Puts this school on UnityWebWorks' own number (see lib/uww-number.ts).
+// The number stays registered for UWW's other products; only parents get replies here.
+export async function connectUwwNumber() {
+  const schoolId = await requireSchoolId();
+  const back = (error: string): never =>
+    redirect(`/dashboard/settings/whatsapp?error=${encodeURIComponent(error)}`);
+
+  if (!(await isSchoolAdmin()) || !(await canUseUwwNumber())) back(NOT_ADMIN);
+
+  const token = process.env.WHATSAPP_SYSTEM_USER_TOKEN;
+  const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN;
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (!token || !verifyToken || !host) back("WHATSAPP_SYSTEM_USER_TOKEN or the webhook settings are missing in Vercel.");
+
+  const { phoneNumberId, wabaId } = UWW_NUMBER;
+  const takenByAnother = await prisma.school.count({
+    where: { whatsappPhoneNumberId: phoneNumberId, id: { not: schoolId } },
+  });
+  if (takenByAnother) back("The UnityWebWorks number is already used by another school.");
+
+  let display: string | null = null;
+  try {
+    const number = await findPhoneNumber(token!, wabaId, phoneNumberId);
+    display = number.display_phone_number ?? null;
+    // Subscribes the SaaS Messaging app to this account, pointed at the ERP only.
+    // Other apps' webhooks for the number are untouched. No re-registration: it is already live.
+    await subscribeWebhook(token!, wabaId, `https://${host}/api/meta-webhook`, verifyToken!);
+  } catch (error) {
+    if (error instanceof MetaError) back(error.message);
+    throw error;
+  }
+
+  await prisma.school.update({
+    where: { id: schoolId },
+    data: {
+      whatsappPhoneNumberId: phoneNumberId,
+      whatsappWabaId: wabaId,
+      whatsappDisplayNumber: display,
+      whatsappConnectedAt: new Date(),
+      // No saved token: sends fall back to WHATSAPP_SYSTEM_USER_TOKEN.
+      whatsappToken: null,
+      whatsappPin: null,
+      whatsappSetupNote: null,
+    },
+  });
+
+  revalidatePath("/dashboard/settings/whatsapp");
 }
 
 export async function disconnectWhatsAppNumber() {
