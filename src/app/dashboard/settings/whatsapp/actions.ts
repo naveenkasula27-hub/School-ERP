@@ -107,10 +107,10 @@ export async function connectUwwNumber() {
   });
   if (takenByAnother) back("The UnityWebWorks number is already used by another school.");
 
-  let display: string | null = null;
+  // Meta refuses to list this account's numbers to the SaaS Messaging token, so the
+  // known number is used as is.
+  const display = UWW_NUMBER.display;
   try {
-    const number = await findPhoneNumber(token!, wabaId, phoneNumberId);
-    display = number.display_phone_number ?? null;
     // Subscribes the SaaS Messaging app to this account, pointed at the ERP only.
     // Other apps' webhooks for the number are untouched. No re-registration: it is already live.
     await subscribeWebhook(token!, wabaId, `https://${host}/api/meta-webhook`, verifyToken!);
