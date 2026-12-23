@@ -110,13 +110,17 @@ export async function connectUwwNumber() {
   // Meta refuses to list this account's numbers to the SaaS Messaging token, so the
   // known number is used as is.
   const display = UWW_NUMBER.display;
+  // Tries to point this account's incoming messages at the ERP. Meta refuses this for
+  // some accounts (test accounts, the Tech Provider's own); then incoming messages
+  // arrive through the SaaS Messaging app's own webhook URL instead, so the
+  // connection is still saved. Sending does not depend on it.
+  let note: string | null = null;
   try {
-    // Subscribes the SaaS Messaging app to this account, pointed at the ERP only.
-    // Other apps' webhooks for the number are untouched. No re-registration: it is already live.
     await subscribeWebhook(token!, wabaId, `https://${host}/api/meta-webhook`, verifyToken!);
   } catch (error) {
-    if (error instanceof MetaError) back(error.message);
-    throw error;
+    if (!(error instanceof MetaError)) throw error;
+    note =
+      "Incoming messages use the SaaS Messaging app's webhook URL (Meta → WhatsApp → Configuration), which must point to this ERP's /api/meta-webhook.";
   }
 
   await prisma.school.update({
@@ -129,11 +133,13 @@ export async function connectUwwNumber() {
       // No saved token: sends fall back to WHATSAPP_SYSTEM_USER_TOKEN.
       whatsappToken: null,
       whatsappPin: null,
-      whatsappSetupNote: null,
+      whatsappSetupNote: note,
     },
   });
 
   revalidatePath("/dashboard/settings/whatsapp");
+  // Drops any old ?error= from the address so it isn't shown again.
+  redirect("/dashboard/settings/whatsapp");
 }
 
 export async function disconnectWhatsAppNumber() {
