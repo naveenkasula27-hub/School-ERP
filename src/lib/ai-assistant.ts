@@ -80,7 +80,7 @@ export async function answerParentQuery(
     where: { schoolId, id: { in: ids } },
     include: {
       section: { include: { class: true, homework: { orderBy: { createdAt: "desc" }, take: 1, include: { subject: true } } } },
-      feePayments: true,
+      feePayments: { where: { status: "SUCCESS" } },
       attendanceEntries: {
         include: { attendanceRecord: true },
         orderBy: { id: "desc" },

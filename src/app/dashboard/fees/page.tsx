@@ -11,7 +11,7 @@ export default async function FeesPage() {
     where: { schoolId, status: "ACTIVE" },
     include: {
       section: { include: { class: { include: { feeStructures: { include: { feeHead: true } } } } } },
-      feePayments: true,
+      feePayments: { where: { status: "SUCCESS" } },
     },
     orderBy: { admissionNumber: "asc" },
   });

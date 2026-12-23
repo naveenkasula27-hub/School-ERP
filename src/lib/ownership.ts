@@ -29,3 +29,7 @@ export async function assertRoute(schoolId: string, id: string) {
 export async function assertEnquiry(schoolId: string, id: string) {
   assertFound(await prisma.enquiry.count({ where: { id, schoolId } }));
 }
+
+export async function assertExamTerm(schoolId: string, id: string) {
+  assertFound(await prisma.examTerm.count({ where: { id, schoolId } }));
+}

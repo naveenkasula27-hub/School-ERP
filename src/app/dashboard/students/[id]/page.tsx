@@ -16,7 +16,7 @@ export default async function StudentDetailPage({
     where: { id, schoolId },
     include: {
       section: { include: { class: true } },
-      feePayments: { orderBy: { paidAt: "desc" } },
+      feePayments: { where: { status: "SUCCESS" }, orderBy: { paidAt: "desc" } },
       attendanceEntries: {
         include: { attendanceRecord: true },
         orderBy: { id: "desc" },

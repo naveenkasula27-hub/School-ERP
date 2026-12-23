@@ -18,6 +18,8 @@ import {
   Bot,
   Settings,
   KeyRound,
+  GraduationCap,
+  SlidersHorizontal,
 } from "lucide-react";
 
 const navGroups = [
@@ -30,6 +32,7 @@ const navGroups = [
     items: [
       { href: "/dashboard/students", label: "Students & Admissions", icon: Users },
       { href: "/dashboard/fees", label: "Fee Management", icon: Wallet },
+      { href: "/dashboard/exams", label: "Exams & Report Cards", icon: GraduationCap },
       { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
       { href: "/dashboard/staff", label: "Staff", icon: UserCog },
       { href: "/dashboard/certificates", label: "Certificates", icon: FileText },
@@ -57,6 +60,8 @@ const navGroups = [
     label: "Settings",
     items: [
       { href: "/dashboard/settings/whatsapp", label: "Connect WhatsApp", icon: Settings, adminOnly: true },
+      { href: "/dashboard/settings/payments", label: "Online Fee Payments", icon: Wallet, adminOnly: true },
+      { href: "/dashboard/settings/grades", label: "Grade Bands", icon: SlidersHorizontal, adminOnly: true },
       { href: "/dashboard/settings/password", label: "Change Password", icon: KeyRound },
     ],
   },

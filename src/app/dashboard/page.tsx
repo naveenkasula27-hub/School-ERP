@@ -46,7 +46,7 @@ export default async function DashboardHome() {
       where: { schoolId, status: "ACTIVE" },
       include: {
         section: { include: { class: { include: { feeStructures: true } } } },
-        feePayments: true,
+        feePayments: { where: { status: "SUCCESS" } },
       },
     }),
   ]);
@@ -64,7 +64,7 @@ export default async function DashboardHome() {
   const due = Math.max(totalExpected - collected, 0);
 
   const recentPayments = await prisma.feePayment.findMany({
-    where: { student: { schoolId } },
+    where: { student: { schoolId }, status: "SUCCESS" },
     orderBy: { paidAt: "desc" },
     take: 5,
     include: { student: true },

@@ -14,6 +14,10 @@ export async function canManageFees() {
   return hasRole("ADMIN", "SUPER_ADMIN", "ACCOUNTANT");
 }
 
+export async function canManageExams() {
+  return hasRole("ADMIN", "SUPER_ADMIN", "TEACHER");
+}
+
 export async function requireSchoolId() {
   const session = await auth();
   // Parents carry a schoolId too, so staff pages and actions must turn them away.

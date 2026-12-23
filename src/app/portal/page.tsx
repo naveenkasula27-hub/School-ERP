@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { Wallet, CalendarCheck, BookOpen, Bell } from "lucide-react";
+import { Wallet, CalendarCheck, BookOpen, Bell, GraduationCap } from "lucide-react";
+import PayFeeButton from "@/components/PayFeeButton";
+import { isRazorpayConnected } from "@/lib/razorpay";
 
 export default async function ParentPortalHome() {
   const session = await auth();
@@ -9,23 +11,29 @@ export default async function ParentPortalHome() {
   const schoolId = session?.user?.schoolId;
   if (!phone || !schoolId) redirect("/portal/login");
 
-  const children = await prisma.student.findMany({
-    where: { schoolId, guardianPhone: phone, status: "ACTIVE" },
-    include: {
-      section: {
-        include: {
-          class: { include: { feeStructures: true } },
-          homework: { orderBy: { createdAt: "desc" }, take: 3, include: { subject: true } },
+  const [school, children, publishedTerms] = await Promise.all([
+    prisma.school.findUniqueOrThrow({ where: { id: schoolId } }),
+    prisma.student.findMany({
+      where: { schoolId, guardianPhone: phone, status: "ACTIVE" },
+      include: {
+        section: {
+          include: {
+            class: { include: { feeStructures: true } },
+            homework: { orderBy: { createdAt: "desc" }, take: 3, include: { subject: true } },
+          },
+        },
+        feePayments: { where: { status: "SUCCESS" } },
+        attendanceEntries: {
+          include: { attendanceRecord: true },
+          orderBy: { id: "desc" },
+          take: 10,
         },
       },
-      feePayments: true,
-      attendanceEntries: {
-        include: { attendanceRecord: true },
-        orderBy: { id: "desc" },
-        take: 10,
-      },
-    },
-  });
+    }),
+    prisma.examTerm.findMany({ where: { schoolId, published: true }, orderBy: { createdAt: "desc" } }),
+  ]);
+
+  const canPayOnline = await isRazorpayConnected(schoolId);
 
   const recentMessages = await prisma.whatsAppLog.findMany({
     where: { schoolId, toPhone: phone },
@@ -74,11 +82,16 @@ export default async function ParentPortalHome() {
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3">
                   <Wallet size={16} className="mt-0.5 text-amber-600" />
-                  <div>
+                  <div className="w-full">
                     <div className="text-xs text-slate-500">Fee Status</div>
                     <div className="text-sm font-medium text-slate-900">
                       {due > 0 ? `₹${due.toLocaleString("en-IN")} due` : "Fully paid"}
                     </div>
+                    {due > 0 && canPayOnline && (
+                      <div className="mt-2">
+                        <PayFeeButton studentId={s.id} studentName={s.firstName} schoolName={school.name} />
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3">
@@ -91,6 +104,25 @@ export default async function ParentPortalHome() {
                   </div>
                 </div>
               </div>
+
+              {publishedTerms.length > 0 && (
+                <div className="mt-4">
+                  <div className="mb-2 flex items-center gap-1 text-xs font-medium text-slate-500">
+                    <GraduationCap size={14} /> Report Cards
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {publishedTerms.map((term) => (
+                      <a
+                        key={term.id}
+                        href={`/portal/report-card/${term.id}/${s.id}`}
+                        className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100"
+                      >
+                        {term.name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {s.section?.homework && s.section.homework.length > 0 && (
                 <div className="mt-4">

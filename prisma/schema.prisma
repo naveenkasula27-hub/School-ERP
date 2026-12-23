@@ -30,6 +30,12 @@ model School {
   whatsappPin           String? // encrypted two-step verification PIN
   whatsappSetupNote     String? // setup warning shown on the settings page
 
+  // Per-school Razorpay account, connected on the Online Payments settings page.
+  razorpayKeyId         String?
+  razorpayKeySecret     String? // encrypted, see src/lib/secret-box.ts
+  razorpayWebhookSecret String? // encrypted; from the school's own Razorpay webhook config
+  razorpayConnectedAt   DateTime?
+
   users      User[]
   classes    Class[]
   students   Student[]
@@ -42,6 +48,8 @@ model School {
   routes       TransportRoute[]
   books        Book[]
   otpCodes     OtpCode[]
+  examTerms    ExamTerm[]
+  gradeBands   GradeBand[]
 }
 
 enum Role {
@@ -140,6 +148,7 @@ model Student {
   attendanceEntries AttendanceEntry[]
   certificates    Certificate[]
   bookIssues      BookIssue[]
+  examMarks       ExamMark[]
 
   createdAt DateTime @default(now())
 
@@ -178,17 +187,30 @@ enum PaymentMode {
   ONLINE
 }
 
+// SUCCESS is the default because every pre-existing payment (recorded by staff)
+// is already complete. Online payments are created PENDING and flip on verify/webhook.
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
 model FeePayment {
-  id          String      @id @default(cuid())
+  id          String        @id @default(cuid())
   studentId   String
-  student     Student     @relation(fields: [studentId], references: [id])
+  student     Student       @relation(fields: [studentId], references: [id])
   amount      Float
-  mode        PaymentMode @default(CASH)
+  mode        PaymentMode   @default(CASH)
+  status      PaymentStatus @default(SUCCESS)
   term        String?
   feeHeadName String?
-  receiptNo   String      @unique
-  paidAt      DateTime    @default(now())
+  receiptNo   String        @unique
+  paidAt      DateTime      @default(now())
   notes       String?
+
+  // Set only for mode = ONLINE, created via Razorpay.
+  razorpayOrderId   String? @unique
+  razorpayPaymentId String? @unique
 }
 
 // ---------- Attendance ----------
@@ -319,6 +341,7 @@ model Subject {
 
   timetableEntries TimetableEntry[]
   homework         Homework[]
+  examMarks        ExamMark[]
 
   @@unique([schoolId, name])
 }
@@ -398,6 +421,50 @@ model BookIssue {
   issuedAt   DateTime  @default(now())
   dueDate    DateTime
   returnedAt DateTime?
+}
+
+// ---------- Exams & Report Cards (Phase 3) ----------
+
+model ExamTerm {
+  id        String   @id @default(cuid())
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id])
+  name      String // e.g. "Midterm 2026-27"
+  published Boolean  @default(false) // parents only see marks once published
+  createdAt DateTime @default(now())
+
+  marks ExamMark[]
+
+  @@unique([schoolId, name])
+}
+
+model ExamMark {
+  id            String   @id @default(cuid())
+  examTermId    String
+  examTerm      ExamTerm @relation(fields: [examTermId], references: [id])
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id])
+  subjectId     String
+  subject       Subject  @relation(fields: [subjectId], references: [id])
+  marksObtained Float
+  maxMarks      Float    @default(100)
+  enteredAt     DateTime @default(now())
+
+  @@unique([examTermId, studentId, subjectId])
+}
+
+// School-configurable grade bands applied to each subject's and the overall
+// percentage on a report card, e.g. 91-100 -> "A1". Seeded with CBSE-style
+// defaults in code (see src/lib/grades.ts) when a school has none of its own.
+model GradeBand {
+  id         String @id @default(cuid())
+  schoolId   String
+  school     School @relation(fields: [schoolId], references: [id])
+  grade      String // e.g. "A1"
+  minPercent Float
+  maxPercent Float
+
+  @@unique([schoolId, grade])
 }
 
 // ---------- Parent Portal auth ----------
