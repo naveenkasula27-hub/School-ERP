@@ -216,7 +216,10 @@ export default function MarketingHome() {
             <a href="#contact" className="hover:text-[#0b2545]">Contact</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Link href="/portal/login" className="text-sm font-medium text-slate-600 hover:text-[#0b2545]">
+            <Link
+              href="/portal/login"
+              className="hidden text-sm font-medium text-slate-600 hover:text-[#0b2545] sm:inline-block"
+            >
               Parent Portal
             </Link>
             <Link

@@ -13,8 +13,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://school-erp-topaz-five.vercel.app"),
   title: "School ERP, Parent Communication & Automation Software",
   description: "Admissions, fees, attendance and WhatsApp automation for schools.",
+  openGraph: {
+    title: "School ERP, Parent Communication & Automation Software",
+    description: "Admissions, fees, attendance and WhatsApp automation for schools.",
+    url: "/",
+    siteName: "UnityWebWorks School ERP",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "School ERP, Parent Communication & Automation Software",
+    description: "Admissions, fees, attendance and WhatsApp automation for schools.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
