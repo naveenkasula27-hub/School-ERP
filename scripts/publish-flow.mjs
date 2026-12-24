@@ -20,6 +20,18 @@ if (!token || (!wabaId && !existing)) {
   process.exit(1);
 }
 
+// Easy to run the example command with its placeholder still in it; say so plainly
+// rather than letting Meta answer with "Cannot parse access token".
+if (/[<>]/.test(token) || token.length < 40) {
+  console.error("That is not a real token. Replace <paste your token> with the system user token itself.");
+  console.error("It is the WHATSAPP_SYSTEM_USER_TOKEN already set on the school-erp project in Vercel.");
+  process.exit(1);
+}
+if (!/^\d{10,20}$/.test(String(wabaId ?? existing))) {
+  console.error(`That does not look like an id: ${wabaId ?? existing}`);
+  process.exit(1);
+}
+
 async function graph(path, init) {
   const res = await fetch(`${GRAPH}/${path}`, init);
   const data = await res.json().catch(() => ({}));
