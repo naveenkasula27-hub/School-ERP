@@ -30,44 +30,14 @@ function signedByMeta(raw: string, header: string | null) {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
-// The UnityWebWorks number (+91 79894 69137) is shared by every UWW product, but Meta
-// delivers its incoming messages to one address only: this one. Every delivery is
-// passed on unchanged, with Meta's signature, to the other products that read it
-// (the UnityHome inbox), which check that signature themselves.
-// WEBHOOK_FORWARD_URLS: comma-separated; set it to "none" to forward nowhere.
-const DEFAULT_FORWARD = "https://unityhomeservice.vercel.app/api/whatsapp/webhook";
-
-function forwardUrls() {
-  const value = (process.env.WEBHOOK_FORWARD_URLS ?? DEFAULT_FORWARD).trim();
-  if (!value || value === "none") return [];
-  return value.split(",").map((u) => u.trim()).filter((u) => u.startsWith("https://"));
-}
-
-async function forward(raw: string, signature: string) {
-  await Promise.all(
-    forwardUrls().map(async (url) => {
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-hub-signature-256": signature },
-          body: raw,
-          signal: AbortSignal.timeout(10_000),
-        });
-        if (!res.ok) console.error(`Forwarding WhatsApp webhook to ${url} failed: ${res.status}`);
-      } catch (error) {
-        console.error(`Forwarding WhatsApp webhook to ${url} failed:`, error);
-      }
-    })
-  );
-}
-
+// For the shared UnityWebWorks number, deliveries come from the UWW WhatsApp Hub
+// (a separate project), which passes on only this school's parents' messages and
+// signs them with the same app secret. See /api/whatsapp/claim.
 export async function POST(request: Request) {
   const raw = await request.text();
-  const signature = request.headers.get("x-hub-signature-256");
-  if (!signedByMeta(raw, signature)) {
+  if (!signedByMeta(raw, request.headers.get("x-hub-signature-256"))) {
     return new NextResponse("Forbidden", { status: 403 });
   }
-  after(() => forward(raw, signature!));
 
   let body;
   try {
