@@ -37,5 +37,17 @@ export async function POST(request: Request) {
     select: { guardianPhone: true },
   });
   const isParent = students.some((s) => normalizePhone(s.guardianPhone) === phone);
-  return NextResponse.json({ claim: isParent ? "phone" : false });
+  if (!isParent) return NextResponse.json({ claim: false });
+
+  // When this person also talks to other UWW products, the Hub gives the message to
+  // whichever product messaged them last. AI replies don't count: they answer the
+  // parent rather than start anything.
+  const recent = await prisma.whatsAppLog.findMany({
+    where: { schoolId: school.id, success: true, type: { not: "AI_REPLY" } },
+    orderBy: { sentAt: "desc" },
+    take: 500,
+    select: { toPhone: true, sentAt: true },
+  });
+  const last = recent.find((log) => normalizePhone(log.toPhone) === phone);
+  return NextResponse.json({ claim: "phone", at: last?.sentAt.toISOString() ?? null });
 }
