@@ -37,6 +37,7 @@ function signedByMeta(raw: string, header: string | null) {
 // signs them with the same app secret. See /api/whatsapp/claim.
 // nfm_reply is what a submitted WhatsApp Flow comes back as.
 type Incoming = {
+  id?: string;
   from?: string;
   text?: { body?: string };
   interactive?: { type?: string; nfm_reply?: { response_json?: string } };
@@ -88,7 +89,13 @@ async function handle(schoolId: string, incoming: Incoming) {
   const submitted = incoming.interactive?.nfm_reply?.response_json;
   if (submitted) {
     if (!(await takeAttempt([{ key: `wa-leave:${schoolId}:${fromPhone}`, max: 20 }]))) return;
-    await recordSubmission(schoolId, fromPhone, submitted);
+    await recordSubmission(schoolId, fromPhone, submitted, String(incoming.id ?? ""));
+    return;
+  }
+
+  // An interactive message that is not a flow reply would otherwise vanish silently.
+  if (incoming.interactive && !incoming.text?.body) {
+    console.error(`Unhandled interactive message of type ${incoming.interactive.type ?? "unknown"}`);
     return;
   }
 

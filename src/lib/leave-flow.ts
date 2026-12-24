@@ -32,6 +32,17 @@ async function childrenOf(schoolId: string, phone: string) {
 const fullName = (s: { firstName: string; lastName: string | null }) =>
   [s.firstName, s.lastName].filter(Boolean).join(" ");
 
+// The field names a refused form carried, to tell a shape problem from a bad value.
+// Values are deliberately not logged: they are a parent's own words.
+function safeKeys(json: string): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(json);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 // Sends the leave form to a parent. Returns false when this number has no children
 // here, in which case the caller falls back to the AI assistant as before.
 export async function offerLeaveForm(schoolId: string, phone: string) {
@@ -82,9 +93,19 @@ export async function offerLeaveForm(schoolId: string, phone: string) {
 
 // Takes a submitted form. Returns false when it cannot be read or does not belong to
 // this parent, so the caller can leave the message to the AI assistant instead.
-export async function recordSubmission(schoolId: string, phone: string, responseJson: string) {
-  const parsed = parseSubmission(responseJson);
-  if (!parsed) return false;
+export async function recordSubmission(
+  schoolId: string,
+  phone: string,
+  responseJson: string,
+  messageId: string
+) {
+  const result = parseSubmission(responseJson);
+  if (!result.ok) {
+    // Says which field was wrong, never what the parent typed.
+    console.error(`Leave form refused (${result.why}); keys: ${Object.keys(safeKeys(responseJson)).join(", ")}`);
+    return false;
+  }
+  const parsed = result.value;
 
   // The child must be this school's, still active, and this caller's own. A parent
   // cannot apply for someone else's child by editing the id their phone sent back.
@@ -95,10 +116,12 @@ export async function recordSubmission(schoolId: string, phone: string, response
     return false;
   }
 
-  // Meta retries a delivery it thinks failed, and the token is unique per form, so a
-  // repeat of the same submission updates the row instead of making a second one.
+  // Meta retries a delivery it thinks failed, so a repeat of the same submission has to
+  // update the row rather than make a second one. The flow token is unique per form and
+  // is used when Meta echoed it; otherwise the message id serves, which is unique too.
+  const key = parsed.flowToken ?? `wamid:${messageId}`;
   const application = await prisma.leaveApplication.upsert({
-    where: { flowToken: parsed.flowToken },
+    where: { flowToken: key },
     update: {},
     create: {
       schoolId,
@@ -108,7 +131,7 @@ export async function recordSubmission(schoolId: string, phone: string, response
       reason: parsed.reason,
       note: parsed.note,
       appliedFrom: phone,
-      flowToken: parsed.flowToken,
+      flowToken: key,
     },
   });
 

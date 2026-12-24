@@ -25,13 +25,19 @@ export function reasonLabel(code: string) {
 }
 
 export type LeaveSubmission = {
-  flowToken: string;
+  flowToken: string | null;
   studentId: string;
   reason: string;
   fromDate: Date;
   toDate: Date;
   note: string | null;
 };
+
+// Why a form was refused, so a dropped submission says so in the logs instead of
+// disappearing. Never holds anything the parent typed.
+export type ParseResult =
+  | { ok: true; value: LeaveSubmission }
+  | { ok: false; why: string };
 
 // A DatePicker gives milliseconds since the epoch, as a string. Dates are kept at UTC
 // midnight so a leave day is the same day whatever time the parent filled the form in.
@@ -45,37 +51,41 @@ function asDay(value: unknown): Date | null {
 
 // Everything here came from the parent's phone, so nothing is trusted: the student id
 // is checked against the school's own students by the caller.
-export function parseSubmission(responseJson: string): LeaveSubmission | null {
+export function parseSubmission(responseJson: string): ParseResult {
   let body: Record<string, unknown>;
   try {
     body = JSON.parse(responseJson);
   } catch {
-    return null;
+    return { ok: false, why: "not JSON" };
   }
 
-  const flowToken = String(body.flow_token ?? "");
-  if (!FLOW_TOKEN_RE.test(flowToken)) return null;
+  // The flow token routes the reply to this product; it is not what authorises the
+  // application. Whether a parent may apply for a child is decided by the child being
+  // theirs, which the caller checks against our own records. So a submission without a
+  // token is still taken: Meta does not promise to echo it on every flow.
+  const raw = String(body.flow_token ?? "");
+  const flowToken = FLOW_TOKEN_RE.test(raw) ? raw : null;
 
   const studentId = String(body.child ?? "").trim();
-  if (!studentId || studentId.length > 64) return null;
+  if (!studentId || studentId.length > 64) return { ok: false, why: "no child chosen" };
 
   const reason = String(body.reason ?? "OTHER").trim().toUpperCase();
-  if (!(reason in LEAVE_REASONS)) return null;
+  if (!(reason in LEAVE_REASONS)) return { ok: false, why: "unknown reason" };
 
   const fromDate = asDay(body.from_date);
   const toDate = asDay(body.to_date);
-  if (!fromDate || !toDate) return null;
+  if (!fromDate || !toDate) return { ok: false, why: "dates missing or unreadable" };
   // A parent can pick the end date before the start date; read it the way they meant.
   const [start, end] = fromDate <= toDate ? [fromDate, toDate] : [toDate, fromDate];
 
   // A leave longer than a term is a mistake or an abuse of the form, not a request.
   const days = (end.getTime() - start.getTime()) / 86_400_000;
-  if (days > 120) return null;
+  if (days > 120) return { ok: false, why: "longer than 120 days" };
 
   const rawNote = String(body.note ?? "").trim();
   const note = rawNote ? rawNote.slice(0, 500) : null;
 
-  return { flowToken, studentId, reason, fromDate: start, toDate: end, note };
+  return { ok: true, value: { flowToken, studentId, reason, fromDate: start, toDate: end, note } };
 }
 
 export function dayRange(from: Date, to: Date) {
