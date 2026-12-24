@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { answerParentQuery } from "@/lib/ai-assistant";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 import { takeAttempt } from "@/lib/rate-limit";
+import { isAskingForLeave } from "@/lib/leave";
+import { offerLeaveForm, recordSubmission } from "@/lib/leave-flow";
 
 // Meta WhatsApp Cloud API webhook. Connecting a number (/dashboard/settings/whatsapp)
 // points that school's WhatsApp account here, without touching the app-wide webhook
@@ -33,6 +35,13 @@ function signedByMeta(raw: string, header: string | null) {
 // For the shared UnityWebWorks number, deliveries come from the UWW WhatsApp Hub
 // (a separate project), which passes on only this school's parents' messages and
 // signs them with the same app secret. See /api/whatsapp/claim.
+// nfm_reply is what a submitted WhatsApp Flow comes back as.
+type Incoming = {
+  from?: string;
+  text?: { body?: string };
+  interactive?: { type?: string; nfm_reply?: { response_json?: string } };
+};
+
 export async function POST(request: Request) {
   const raw = await request.text();
   if (!signedByMeta(raw, request.headers.get("x-hub-signature-256"))) {
@@ -46,7 +55,6 @@ export async function POST(request: Request) {
     return new NextResponse("Bad request", { status: 400 });
   }
 
-  type Incoming = { from?: string; text?: { body?: string } };
   const batches: { phoneNumberId: string; messages: Incoming[] }[] = [];
   for (const entry of body?.entry ?? []) {
     for (const change of entry?.changes ?? []) {
@@ -63,7 +71,7 @@ export async function POST(request: Request) {
       const school = await prisma.school.findFirst({ where: { whatsappPhoneNumberId: phoneNumberId } });
       if (!school) continue;
       for (const incoming of messages) {
-        await reply(school.id, incoming.from, incoming.text?.body);
+        await handle(school.id, incoming);
       }
     }
   });
@@ -71,10 +79,30 @@ export async function POST(request: Request) {
   return NextResponse.json({ ok: true });
 }
 
-async function reply(schoolId: string, fromPhone?: string, text?: string) {
-  if (!fromPhone || !text) return;
+async function handle(schoolId: string, incoming: Incoming) {
+  const fromPhone = incoming.from;
+  if (!fromPhone) return;
+
+  // A submitted leave form. It is a form this school sent, so it is answered here
+  // rather than passed to the assistant, which only answers questions.
+  const submitted = incoming.interactive?.nfm_reply?.response_json;
+  if (submitted) {
+    if (!(await takeAttempt([{ key: `wa-leave:${schoolId}:${fromPhone}`, max: 20 }]))) return;
+    await recordSubmission(schoolId, fromPhone, submitted);
+    return;
+  }
+
+  await reply(schoolId, fromPhone, incoming.text?.body);
+}
+
+async function reply(schoolId: string, fromPhone: string, text?: string) {
+  if (!text) return;
   // Caps AI cost if one number floods the school.
   if (!(await takeAttempt([{ key: `wa-reply:${schoolId}:${fromPhone}`, max: 20 }]))) return;
+
+  // A parent saying their child will be away is asking to apply for leave, not asking
+  // a question. Give them the form; anything else still goes to the assistant.
+  if (isAskingForLeave(text) && (await offerLeaveForm(schoolId, fromPhone))) return;
 
   const result = await answerParentQuery(schoolId, fromPhone, text);
   // The number may be shared with other UnityWebWorks products, so only parents get a reply.

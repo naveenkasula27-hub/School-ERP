@@ -29,6 +29,7 @@ model School {
   whatsappToken         String? // encrypted, see src/lib/secret-box.ts
   whatsappPin           String? // encrypted two-step verification PIN
   whatsappSetupNote     String? // setup warning shown on the settings page
+  whatsappLeaveFlowId   String? // published WhatsApp Flow used for parent leave applications
 
   // Per-school Razorpay account, connected on the Online Payments settings page.
   razorpayKeyId         String?
@@ -50,6 +51,7 @@ model School {
   otpCodes     OtpCode[]
   examTerms    ExamTerm[]
   gradeBands   GradeBand[]
+  leaveApplications LeaveApplication[]
 }
 
 enum Role {
@@ -149,6 +151,7 @@ model Student {
   certificates    Certificate[]
   bookIssues      BookIssue[]
   examMarks       ExamMark[]
+  leaveApplications LeaveApplication[]
 
   createdAt DateTime @default(now())
 
@@ -285,6 +288,9 @@ enum WhatsAppMessageType {
   ABSENCE_ALERT
   ANNOUNCEMENT
   AI_REPLY
+  LEAVE_FORM
+  LEAVE_ACK
+  LEAVE_DECISION
 }
 
 model WhatsAppLog {
@@ -503,4 +509,37 @@ model DemoRequest {
   message         String?
   status          String   @default("NEW")
   createdAt       DateTime @default(now())
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// A leave application a parent submitted from inside WhatsApp, through a Meta Flow.
+// flowToken is minted before the form is sent, so the reply that comes back names
+// this row outright and the UWW Hub can route it to the ERP without guessing.
+model LeaveApplication {
+  id        String      @id @default(cuid())
+  schoolId  String
+  school    School      @relation(fields: [schoolId], references: [id])
+  studentId String
+  student   Student     @relation(fields: [studentId], references: [id])
+
+  fromDate DateTime
+  toDate   DateTime
+  reason   String
+  note     String?
+
+  status      LeaveStatus @default(PENDING)
+  appliedFrom String      // the guardian's phone, as WhatsApp gave it
+  flowToken   String      @unique
+  decidedAt   DateTime?
+  decidedBy   String?
+
+  createdAt DateTime @default(now())
+
+  @@index([schoolId, status])
+  @@index([studentId, fromDate])
 }

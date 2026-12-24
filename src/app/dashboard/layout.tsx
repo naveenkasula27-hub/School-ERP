@@ -20,6 +20,7 @@ import {
   KeyRound,
   GraduationCap,
   SlidersHorizontal,
+  CalendarX,
 } from "lucide-react";
 
 const navGroups = [
@@ -34,6 +35,7 @@ const navGroups = [
       { href: "/dashboard/fees", label: "Fee Management", icon: Wallet },
       { href: "/dashboard/exams", label: "Exams & Report Cards", icon: GraduationCap },
       { href: "/dashboard/attendance", label: "Attendance", icon: CalendarCheck },
+      { href: "/dashboard/leave", label: "Leave Applications", icon: CalendarX },
       { href: "/dashboard/staff", label: "Staff", icon: UserCog },
       { href: "/dashboard/certificates", label: "Certificates", icon: FileText },
       { href: "/dashboard/whatsapp", label: "WhatsApp Log", icon: MessageCircle },

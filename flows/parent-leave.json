@@ -1,0 +1,99 @@
+{
+  "version": "7.1",
+  "screens": [
+    {
+      "id": "LEAVE",
+      "title": "Apply for leave",
+      "terminal": true,
+      "success": true,
+      "data": {
+        "school": {
+          "type": "string",
+          "__example__": "Sunrise Public School"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          },
+          "__example__": [
+            { "id": "stu_1", "title": "Aarav Sharma", "description": "Class 3 A" }
+          ]
+        }
+      },
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextBody",
+            "text": "${data.school}"
+          },
+          {
+            "type": "Form",
+            "name": "leave_form",
+            "children": [
+              {
+                "type": "Dropdown",
+                "name": "child",
+                "label": "Which child?",
+                "required": true,
+                "data-source": "${data.children}"
+              },
+              {
+                "type": "Dropdown",
+                "name": "reason",
+                "label": "Reason for leave",
+                "required": true,
+                "data-source": [
+                  { "id": "SICK", "title": "Not well" },
+                  { "id": "MEDICAL", "title": "Doctor or hospital visit" },
+                  { "id": "FAMILY", "title": "Family function" },
+                  { "id": "TRAVEL", "title": "Out of town" },
+                  { "id": "OTHER", "title": "Something else" }
+                ]
+              },
+              {
+                "type": "DatePicker",
+                "name": "from_date",
+                "label": "First day of leave",
+                "required": true
+              },
+              {
+                "type": "DatePicker",
+                "name": "to_date",
+                "label": "Last day of leave",
+                "required": true
+              },
+              {
+                "type": "TextArea",
+                "name": "note",
+                "label": "Anything the teacher should know",
+                "required": false,
+                "helper-text": "Optional"
+              },
+              {
+                "type": "Footer",
+                "label": "Send to school",
+                "on-click-action": {
+                  "name": "complete",
+                  "payload": {
+                    "child": "${form.child}",
+                    "reason": "${form.reason}",
+                    "from_date": "${form.from_date}",
+                    "to_date": "${form.to_date}",
+                    "note": "${form.note}"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
