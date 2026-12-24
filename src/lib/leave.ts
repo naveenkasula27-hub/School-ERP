@@ -39,14 +39,54 @@ export type ParseResult =
   | { ok: true; value: LeaveSubmission }
   | { ok: false; why: string };
 
-// A DatePicker gives milliseconds since the epoch, as a string. Dates are kept at UTC
-// midnight so a leave day is the same day whatever time the parent filled the form in.
+// Dates are kept at UTC midnight, so a leave day is the same day whatever time the
+// parent filled the form in and whatever timezone their phone is set to.
+const utcMidnight = (d: Date) =>
+  new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+
+// What a date field sends back is not one fixed shape: a DatePicker gives milliseconds
+// since the epoch, a calendar field gives a plain YYYY-MM-DD, and the form could be
+// changed later. Read all of them rather than refuse a real application over a format.
 function asDay(value: unknown): Date | null {
-  const ms = Number(value);
-  if (!Number.isFinite(ms) || ms <= 0) return null;
-  const d = new Date(ms);
-  if (Number.isNaN(d.getTime())) return null;
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  if (value === null || value === undefined) return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+
+  let day: Date | null = null;
+
+  if (/^\d+$/.test(raw)) {
+    const n = Number(raw);
+    // Ten digits is seconds, thirteen is milliseconds.
+    day = utcMidnight(new Date(raw.length <= 11 ? n * 1000 : n));
+  } else {
+    const ymd = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (ymd) {
+      day = new Date(Date.UTC(+ymd[1], +ymd[2] - 1, +ymd[3]));
+    } else if (dmy) {
+      // Day first: the form is written for India, where 03/12 means 3 December.
+      day = new Date(Date.UTC(+dmy[3], +dmy[2] - 1, +dmy[1]));
+    } else {
+      const parsed = Date.parse(raw);
+      if (Number.isFinite(parsed)) day = utcMidnight(new Date(parsed));
+    }
+  }
+
+  if (!day || Number.isNaN(day.getTime())) return null;
+  // A school year is not in 1970 or 2250; anything outside that is a misread, not a date.
+  const year = day.getUTCFullYear();
+  if (year < 2020 || year > 2100) return null;
+  return day;
+}
+
+// Describes a value's shape for the logs without repeating it: digits become 9 and
+// letters become a, so "2026-12-25" is reported as "9999-99-99". A parent's dates are
+// their own; the format is what a fix needs.
+export function shapeOf(value: unknown): string {
+  if (value === null || value === undefined) return "missing";
+  const raw = String(value);
+  if (!raw.trim()) return "empty";
+  return raw.replace(/\d/g, "9").replace(/[A-Za-z]/g, "a").slice(0, 40);
 }
 
 // Everything here came from the parent's phone, so nothing is trusted: the student id
@@ -74,7 +114,12 @@ export function parseSubmission(responseJson: string): ParseResult {
 
   const fromDate = asDay(body.from_date);
   const toDate = asDay(body.to_date);
-  if (!fromDate || !toDate) return { ok: false, why: "dates missing or unreadable" };
+  if (!fromDate || !toDate) {
+    return {
+      ok: false,
+      why: `dates unreadable (from_date looked like ${shapeOf(body.from_date)}, to_date like ${shapeOf(body.to_date)})`,
+    };
+  }
   // A parent can pick the end date before the start date; read it the way they meant.
   const [start, end] = fromDate <= toDate ? [fromDate, toDate] : [toDate, fromDate];
 
