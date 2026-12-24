@@ -1,5 +1,13 @@
 import Link from "next/link";
 import DemoRequestForm from "@/components/DemoRequestForm";
+
+// Until the School ERP has a domain of its own, this page and the product page on
+// unitywebworks.com sell the same thing to the same searches. Pointing the canonical
+// there keeps the two from competing, and stops a vercel.app URL becoming the address
+// Google knows the product by. Remove this when the real domain goes up.
+export const metadata = {
+  alternates: { canonical: "https://www.unitywebworks.com/product-school-erp.html" },
+};
 import {
   Users,
   Wallet,

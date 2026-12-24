@@ -1,4 +1,10 @@
 import Link from "next/link";
+
+// See the note in src/app/page.tsx: the marketing pages here point at the product page
+// on unitywebworks.com until the School ERP has its own domain.
+export const metadata = {
+  alternates: { canonical: "https://www.unitywebworks.com/product-school-erp.html" },
+};
 import {
   CheckCircle2,
   Users,
