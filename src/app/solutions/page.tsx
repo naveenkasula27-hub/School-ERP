@@ -16,6 +16,7 @@ import {
   Check,
   Mail,
   PhoneCall,
+  GraduationCap,
 } from "lucide-react";
 
 // See the note in src/app/page.tsx: the marketing pages here point at the product page
@@ -35,7 +36,13 @@ const changes = [
     icon: Wallet,
     area: "Fees",
     before: "Staff ring parents one at a time, work off a dues list in Excel, and write receipts by hand.",
-    after: "Reminders go out on WhatsApp on a schedule, receipts are digital, and the dues list builds itself.",
+    after: "Reminders go out on WhatsApp in one click, parents can pay online by UPI or card, and the dues list builds itself.",
+  },
+  {
+    icon: GraduationCap,
+    area: "Exams and report cards",
+    before: "Marks go into a register, totals and ranks are worked out by hand, and each report card is written out one at a time.",
+    after: "Teachers enter marks once. Percentage, grade and class rank work themselves out, and parents see the card when the school publishes it.",
   },
   {
     icon: CalendarCheck,
@@ -92,19 +99,19 @@ const roles = [
     icon: Wallet,
     who: "The accountant",
     gets: "Fee structures per class, payments recorded against the student, and reminders that go out without anyone making a call.",
-    sees: ["Class-wise fee structures", "Digital receipts", "Defaulter list, always current", "Automatic WhatsApp reminders"],
+    sees: ["Class-wise fee structures", "Online payments by UPI and card", "Defaulter list, always current", "WhatsApp reminders in one click"],
   },
   {
     icon: CalendarCheck,
     who: "The class teacher",
     gets: "Attendance, homework, leave approvals and their own timetable — without asking the office for anything.",
-    sees: ["Mark attendance in seconds", "Set homework for the section", "Approve or reject leave", "Their class list and timetable"],
+    sees: ["Mark attendance in seconds", "Set homework for the section", "Enter exam marks", "Approve or reject leave", "Their class list and timetable"],
   },
   {
     icon: Smartphone,
     who: "The parent",
     gets: "Everything on the WhatsApp they already have, plus a browser portal that needs no app and no password.",
-    sees: ["Fee balance and attendance", "Homework and announcements", "Apply for leave inside WhatsApp", "Ask the AI assistant anything, any hour"],
+    sees: ["Fee balance and attendance", "Homework and report cards", "Pay fees online", "Apply for leave inside WhatsApp", "Ask the AI assistant anything, any hour"],
   },
 ];
 
@@ -176,7 +183,7 @@ export default function SolutionsPage() {
       <section className="bg-slate-50 px-6 py-16">
         <div className="mx-auto max-w-6xl">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold text-[#0b2545]">Eight things that stop being manual</h2>
+            <h2 className="text-3xl font-bold text-[#0b2545]">Nine things that stop being manual</h2>
             <p className="mt-4 text-slate-600">
               Every one of these is how a school runs today. The right-hand column is what the
               system does instead, from the day your data is imported.

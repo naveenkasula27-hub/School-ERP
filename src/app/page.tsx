@@ -51,6 +51,7 @@ import {
   CalendarX,
   IndianRupee,
   Zap,
+  GraduationCap,
 } from "lucide-react";
 
 function InstagramIcon({ size = 15 }: { size?: number }) {
@@ -133,20 +134,21 @@ const problems = [
 ];
 
 const features = [
-  { icon: Users, title: "Admissions & Students", bg: "bg-blue-50", fg: "text-blue-600", bullets: ["Online admission form", "Auto admission & roll numbers", "Bulk Excel import", "Class & section allocation"] },
+  { icon: Users, title: "Admissions & Students", bg: "bg-blue-50", fg: "text-blue-600", bullets: ["Quick admission entry", "Auto admission numbers", "DOB & gender captured for UDISE+", "Class & section allocation"] },
   { icon: UserPlus, title: "Admission CRM", bg: "bg-violet-50", fg: "text-violet-600", bullets: ["Enquiry capture from every source", "Enquiry status pipeline", "Follow-up tracking", "Walk-in & referral logging"] },
-  { icon: Wallet, title: "Fee Management", bg: "bg-amber-50", fg: "text-amber-600", bullets: ["Class-wise fee structures", "Dues & defaulter tracking", "Digital receipts", "Automatic WhatsApp reminders"] },
+  { icon: Wallet, title: "Fee Management", bg: "bg-amber-50", fg: "text-amber-600", bullets: ["Class-wise fee structures", "Parents pay online by UPI or card", "Dues & defaulter tracking", "Automatic WhatsApp reminders"] },
+  { icon: GraduationCap, title: "Exams & Report Cards", bg: "bg-yellow-50", fg: "text-yellow-700", bullets: ["Subject-wise marks entry", "Your own grade bands", "Percentage, grade & class rank worked out", "Report cards in the parent portal"] },
   { icon: CalendarCheck, title: "Attendance", bg: "bg-cyan-50", fg: "text-cyan-600", bullets: ["Daily class attendance", "Instant absence alerts", "Per-student attendance history", "Present / absent reports"] },
   { icon: CalendarX, title: "Leave Applications", bg: "bg-orange-50", fg: "text-orange-600", bullets: ["Parents apply inside WhatsApp", "No app and no call to the office", "Staff approve or reject in one tap", "Approved leave fills the register"] },
-  { icon: CalendarDays, title: "Timetable & Academics", bg: "bg-rose-50", fg: "text-rose-600", bullets: ["Class & section timetable builder", "Subject & teacher allocation", "Academic year management", "Holiday & event calendar"] },
+  { icon: CalendarDays, title: "Timetable & Academics", bg: "bg-rose-50", fg: "text-rose-600", bullets: ["Class & section timetable builder", "Subject & teacher allocation", "Monday–Saturday weekly grid", "One subject per period, per section"] },
   { icon: BookOpen, title: "Homework & Assignments", bg: "bg-indigo-50", fg: "text-indigo-600", bullets: ["Homework assigned per section", "Instant WhatsApp notification", "Due-date tracking", "Subject-wise homework log"] },
   { icon: Bus, title: "Transport", bg: "bg-orange-50", fg: "text-orange-600", bullets: ["Route management", "Transport fee per route", "Student-route assignment", "Transport fee in student ledger"] },
   { icon: Library, title: "Library", bg: "bg-emerald-50", fg: "text-emerald-600", bullets: ["Book catalog", "14-day issue/return tracking", "Overdue visibility", "Available-copies tracking"] },
   { icon: FileCheck2, title: "Certificates & Documents", bg: "bg-sky-50", fg: "text-sky-600", bullets: ["Bonafide certificates", "Transfer certificates", "Conduct certificates", "Ready-to-print output"] },
-  { icon: Briefcase, title: "Staff Management", bg: "bg-fuchsia-50", fg: "text-fuchsia-600", bullets: ["Staff profiles & roles", "Role-based access control", "Class teacher assignment", "Staff communication"] },
+  { icon: Briefcase, title: "Staff Management", bg: "bg-fuchsia-50", fg: "text-fuchsia-600", bullets: ["Staff profiles & roles", "Role-based access control", "Class teacher assignment", "Admin-only staff accounts"] },
   { icon: ShieldCheck, title: "UDISE+ Compliance", bg: "bg-teal-50", fg: "text-teal-600", bullets: ["One-click UDISE+ export", "Government-format student data", "Class & section-wise rollup", "Audit-ready record keeping"] },
-  { icon: Smartphone, title: "Parent Portal", bg: "bg-lime-50", fg: "text-lime-700", bullets: ["Passwordless OTP login", "Fee & attendance visibility", "Homework updates", "No app install required"] },
-  { icon: MessageCircle, title: "WhatsApp Automation", bg: "bg-green-50", fg: "text-green-600", bullets: ["Automatic fee reminders", "Absence alerts", "Announcements & circulars", "Full delivery audit log"] },
+  { icon: Smartphone, title: "Parent Portal", bg: "bg-lime-50", fg: "text-lime-700", bullets: ["Passwordless OTP login", "Pay fees online", "Fees, attendance & homework", "Report cards once published"] },
+  { icon: MessageCircle, title: "WhatsApp Automation", bg: "bg-green-50", fg: "text-green-600", bullets: ["Automatic fee reminders", "Absence alerts", "Homework & leave updates", "Full delivery audit log"] },
   { icon: Bot, title: "24×7 AI Assistant", bg: "bg-purple-50", fg: "text-purple-600", bullets: ["Instant replies to parent queries", "Fee balance, attendance & homework info", "No external app installation", "Works on parents' existing WhatsApp"] },
 ];
 
@@ -169,7 +171,7 @@ const valueProps = [
 const setupSteps = [
   { n: 1, title: "Book a Demo", desc: "See how UnityWebWorks School ERP works and talk to our team about getting started." },
   { n: 2, title: "Setup Your School", desc: "Add classes, sections, fee structure and academic year." },
-  { n: 3, title: "Import Students", desc: "Upload your existing student list via Excel — we import everything." },
+  { n: 3, title: "Import Students", desc: "Send us your existing student list in Excel — our team imports it for you." },
   { n: 4, title: "Go Live", desc: "Your team starts managing admissions, fees, and attendance — from day one." },
 ];
 
@@ -254,11 +256,12 @@ export default function MarketingHome() {
               BUILD · GROW · AUTOMATE
             </span>
             <h1 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl">
-              School ERP, Parent Communication &amp; Automation — All in One Platform
+              Cloud-Based School ERP, Parent Communication &amp; Automation — All in One Platform
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-slate-200 lg:mx-0">
-              UnityWebWorks School ERP helps schools manage admissions, fees, attendance and
-              academics — with WhatsApp built into every workflow, not bolted on as an afterthought.
+              UnityWebWorks School ERP runs in the cloud, so your team works from any phone or
+              laptop with nothing to install. Manage admissions, fees, attendance and academics,
+              with WhatsApp built into every workflow, not bolted on as an afterthought.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
               {["Your own WhatsApp number", "Leave applications in WhatsApp", "24\u00d77 AI assistant", "UDISE+ export"].map((c) => (
@@ -580,7 +583,7 @@ export default function MarketingHome() {
                 { icon: Wallet, title: "Automatic fee reminders", desc: "Send individual or bulk WhatsApp reminders for pending fees. Parents get a message; you get fewer calls." },
                 { icon: CalendarCheck, title: "Absence notifications", desc: "Parents get an instant WhatsApp message when their child is marked absent." },
                 { icon: Bot, title: "24×7 AI Assistant for Parents", desc: "Parents ask any query on WhatsApp (fees, homework, schedule) and get an instant reply. No app to install." },
-                { icon: Send, title: "Instant notifications & alerts", desc: "Attendance, fee dues, events and school circulars delivered straight to parents' WhatsApp." },
+                { icon: Send, title: "Instant notifications & alerts", desc: "Attendance, fee dues, homework and leave decisions delivered straight to parents' WhatsApp." },
                 { icon: ShieldCheck, title: "Official WhatsApp Business API", desc: "Messages delivered reliably, logged for audit — not blocked as spam." },
               ].map((item) => {
                 const Icon = item.icon;
@@ -615,8 +618,8 @@ export default function MarketingHome() {
                   <div className="erp-msg ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
                     <span className="font-semibold text-blue-700">💰 Fee Reminder</span>
                     <p className="mt-1">
-                      Dear Parent, fee for the current term is due. Please pay at the school office
-                      or contact accounts.
+                      Dear Parent, the school fee for Ananya is pending. Please pay at the school
+                      office or online at your earliest convenience.
                     </p>
                     <div className="mt-1 text-right text-[9px] text-slate-400">10:32 AM</div>
                   </div>
@@ -640,8 +643,7 @@ export default function MarketingHome() {
                   <div className="erp-msg ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
                     <span className="font-semibold text-purple-700">🤖 AI Assistant</span>
                     <p className="mt-1">
-                      The outstanding fee balance is ₹3,000. Please visit the school office for
-                      payment details.
+                      Ananya has ₹3,000 outstanding for this term.
                     </p>
                     <div className="mt-1 text-right text-[9px] text-slate-400">11:20 AM ✓✓</div>
                   </div>
@@ -801,7 +803,7 @@ export default function MarketingHome() {
             <h2 className="mt-3 text-3xl font-bold text-[#0b2545]">What a school pays</h2>
             <p className="mt-4 text-slate-600">
               One flat fee for the school, not a per-student meter that climbs every admission
-              season. WhatsApp, the AI assistant and all fifteen modules are included &mdash; there
+              season. WhatsApp, the AI assistant and all sixteen modules are included &mdash; there
               is no separate messaging add-on.
             </p>
           </div>
