@@ -2,6 +2,26 @@ import { prisma } from "@/lib/prisma";
 import { GRAPH } from "@/lib/meta";
 import { open } from "@/lib/secret-box";
 import { normalizePhone } from "@/lib/phone";
+import { UWW_NUMBER } from "@/lib/uww-number";
+
+// A school on its own number must send with its own token. open() returns null both when
+// nothing is stored and when what is stored cannot be decrypted — after an AUTH_SECRET
+// change, say — and falling back to the platform token in that second case sends from the
+// wrong app, so Meta rejects it with a permission error that looks like nothing at all.
+// The shared UnityWebWorks number is the only case the fallback is for, so it is now the
+// only case it covers. Returning null makes the send simulate instead, which is visible.
+function tokenFor(school: { whatsappPhoneNumberId: string | null; whatsappToken: string | null } | null) {
+  const own = open(school?.whatsappToken);
+  if (own) return own;
+  const onSharedNumber =
+    !school?.whatsappPhoneNumberId || school.whatsappPhoneNumberId === UWW_NUMBER.phoneNumberId;
+  if (onSharedNumber) return process.env.WHATSAPP_SYSTEM_USER_TOKEN;
+  console.error(
+    "WhatsApp token unreadable for a school on its own number; it must reconnect WhatsApp.",
+    { phoneNumberId: school.whatsappPhoneNumberId }
+  );
+  return null;
+}
 
 // Sends a WhatsApp message from the school's own connected number, using the access
 // token saved when the school connected. Numbers connected before tokens were saved
@@ -14,11 +34,14 @@ export async function sendWhatsAppMessage(schoolId: string, toPhone: string, mes
     where: { id: schoolId },
     select: { whatsappPhoneNumberId: true, whatsappToken: true },
   });
-  const token = open(school?.whatsappToken) ?? process.env.WHATSAPP_SYSTEM_USER_TOKEN;
+  const token = tokenFor(school);
 
-  if (!token || !school?.whatsappPhoneNumberId) {
-    return { success: true, simulated: true };
-  }
+  // No number connected yet: simulate, so every feature works end to end before a school
+  // goes live. A number IS connected but there is no usable token: that is a real failure
+  // and is reported as one. Reporting it as a simulated success hid it completely, since
+  // the "messages are simulated" banner only shows when no number is connected.
+  if (!school?.whatsappPhoneNumberId) return { success: true, simulated: true };
+  if (!token) return { success: false, simulated: false };
 
   try {
     const res = await fetch(
@@ -71,11 +94,14 @@ export async function sendWhatsAppFlow(
     where: { id: schoolId },
     select: { whatsappPhoneNumberId: true, whatsappToken: true },
   });
-  const token = open(school?.whatsappToken) ?? process.env.WHATSAPP_SYSTEM_USER_TOKEN;
+  const token = tokenFor(school);
 
-  if (!token || !school?.whatsappPhoneNumberId) {
-    return { success: true, simulated: true };
-  }
+  // No number connected yet: simulate, so every feature works end to end before a school
+  // goes live. A number IS connected but there is no usable token: that is a real failure
+  // and is reported as one. Reporting it as a simulated success hid it completely, since
+  // the "messages are simulated" banner only shows when no number is connected.
+  if (!school?.whatsappPhoneNumberId) return { success: true, simulated: true };
+  if (!token) return { success: false, simulated: false };
 
   try {
     const res = await fetch(`${GRAPH}/${school.whatsappPhoneNumberId}/messages`, {

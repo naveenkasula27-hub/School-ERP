@@ -50,7 +50,21 @@ export async function connectWhatsAppNumber(input: {
   try {
     const token = await exchangeCode(appId, appSecret, code);
     const number = await findPhoneNumber(token, wabaId, phoneNumberId);
-    await subscribeWebhook(token, wabaId, `https://${host}/api/meta-webhook`, verifyToken);
+
+    // Meta refuses override_callback_uri for some accounts (see connectUwwNumber below,
+    // where the same refusal is already tolerated). It only governs messages coming IN,
+    // so the AI assistant and the leave form wait while fee reminders and absence alerts
+    // send normally. Throwing here undid the whole connection and left the school with no
+    // WhatsApp at all and nothing to do but phone us, which is what this button exists to
+    // prevent. It is reported on the page instead.
+    let webhookNote: string | null = null;
+    try {
+      await subscribeWebhook(token, wabaId, `https://${host}/api/meta-webhook`, verifyToken);
+    } catch (error) {
+      if (!(error instanceof MetaError)) throw error;
+      webhookNote =
+        "Your number is connected and reminders will send, but parents' replies are not reaching the system yet, so the AI assistant and leave forms are not live. Email naveen@unitywebworks.com and we will finish this.";
+    }
 
     const school = await prisma.school.findUniqueOrThrow({ where: { id: schoolId } });
     const samePin = school.whatsappPhoneNumberId === phoneNumberId ? open(school.whatsappPin) : null;
@@ -58,12 +72,12 @@ export async function connectWhatsAppNumber(input: {
 
     // Registration can fail for numbers that are already registered, so it is
     // reported on the page instead of undoing the connection.
-    let note: string | null = null;
+    let registerNote: string | null = null;
     try {
       await registerNumber(token, phoneNumberId, pin);
     } catch (error) {
       if (!(error instanceof MetaError)) throw error;
-      note = error.message;
+      registerNote = error.message;
     }
 
     await prisma.school.update({
@@ -74,8 +88,10 @@ export async function connectWhatsAppNumber(input: {
         whatsappDisplayNumber: number.display_phone_number ?? null,
         whatsappConnectedAt: new Date(),
         whatsappToken: seal(token),
-        whatsappPin: note ? null : seal(pin),
-        whatsappSetupNote: note,
+        // The PIN is only meaningless if registration itself failed; a refused webhook
+        // has nothing to do with it.
+        whatsappPin: registerNote ? null : seal(pin),
+        whatsappSetupNote: [webhookNote, registerNote].filter(Boolean).join(" ") || null,
       },
     });
   } catch (error) {
