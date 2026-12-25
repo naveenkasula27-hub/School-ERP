@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Prisma client is generated into the repo, and eslint-config-next does not know
+    // to skip it. Linting it reported 2717 problems in machine-written code, which buried
+    // every real finding in src/ and made `npm run lint` useless.
+    "src/generated/**",
   ]),
 ]);
 

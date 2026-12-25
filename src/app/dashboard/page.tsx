@@ -38,6 +38,11 @@ export default async function DashboardHome() {
     prisma.student.count({
       where: {
         schoolId,
+        // This is a Server Component: it runs once per request and never re-renders, so
+        // "thirty days before now" is the value we want and cannot drift mid-render. The
+        // purity rule is aimed at a client component quietly changing its own query
+        // between renders, which cannot happen here.
+        // eslint-disable-next-line react-hooks/purity
         admissionDate: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
       },
     }),

@@ -1,18 +1,21 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { requestOtp, verifyOtp } from "./actions";
 
 export default function ParentLoginPage() {
-  const [step, setStep] = useState<"phone" | "otp">("phone");
   const [otpState, otpAction, otpPending] = useActionState(requestOtp, undefined);
   const [verifyState, verifyAction, verifyPending] = useActionState(verifyOtp, undefined);
 
-  const phone = otpState?.phone;
+  // Which screen shows is not state of its own: it follows from whether an OTP has been
+  // sent. The one exception is "use a different number", which steps back while that same
+  // result is still the latest one. Asking for a new OTP produces a new result object, so
+  // the comparison lets the OTP screen return on its own. This was an effect that called
+  // setState, which renders the phone screen once and then immediately replaces it.
+  const [steppedBackFrom, setSteppedBackFrom] = useState<unknown>(null);
+  const step = otpState?.sent && steppedBackFrom !== otpState ? "otp" : "phone";
 
-  useEffect(() => {
-    if (otpState?.sent) setStep("otp");
-  }, [otpState]);
+  const phone = otpState?.phone;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
@@ -95,7 +98,7 @@ export default function ParentLoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => setStep("phone")}
+              onClick={() => setSteppedBackFrom(otpState)}
               className="w-full text-xs text-slate-400 hover:text-slate-600"
             >
               Use a different number
