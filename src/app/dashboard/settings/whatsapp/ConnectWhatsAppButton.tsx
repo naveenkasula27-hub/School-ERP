@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { connectWhatsAppNumber } from "./actions";
 
 declare global {
@@ -32,12 +32,18 @@ export default function ConnectWhatsAppButton({
   // The code and the ids arrive separately, in either order.
   const signup = useRef<{ code?: string; phoneNumberId?: string; wabaId?: string }>({});
 
-  function fail(message: string) {
+  // Both helpers are held by the message listener below, which subscribes once. As plain
+  // function declarations they were new objects on every render, so listing them as that
+  // effect's dependencies would have re-subscribed it on every render — including the ones
+  // these very helpers cause, while Meta's popup is open and about to post back. They read
+  // no props and no state (signup is a ref, setState identity is stable), so pinning them
+  // with useCallback is behaviour-identical and lets the dependency be stated honestly.
+  const fail = useCallback((message: string) => {
     setError(message);
     setStatus("idle");
-  }
+  }, []);
 
-  async function finishIfReady() {
+  const finishIfReady = useCallback(async () => {
     const { code, phoneNumberId, wabaId } = signup.current;
     if (!code || !phoneNumberId || !wabaId) return;
     signup.current = {};
@@ -48,7 +54,7 @@ export default function ConnectWhatsAppButton({
     } catch {
       fail("Something went wrong while connecting. Please try again.");
     }
-  }
+  }, [fail]);
 
   useEffect(() => {
     if (!appId || window.FB) {
@@ -99,7 +105,7 @@ export default function ConnectWhatsAppButton({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, []);
+  }, [fail, finishIfReady]);
 
   function openSignup() {
     if (!appId || !configId) return;
