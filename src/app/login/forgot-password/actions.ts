@@ -20,7 +20,7 @@ export async function requestPasswordReset(
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const baseUrl = host ? `https://${host}` : "http://localhost:3000";
   if (!emailConfigured()) {
-    return { error: "Password reset by email isn't set up yet. Contact hello@unitywebworks.com." };
+    return { error: "Password reset by email isn't set up yet. Contact naveen@unitywebworks.com." };
   }
 
   const user = await prisma.user.findUnique({ where: { email } });

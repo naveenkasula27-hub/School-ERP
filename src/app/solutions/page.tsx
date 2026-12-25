@@ -14,6 +14,8 @@ import {
   Send,
   X,
   Check,
+  Mail,
+  PhoneCall,
 } from "lucide-react";
 
 // See the note in src/app/page.tsx: the marketing pages here point at the product page
@@ -298,6 +300,29 @@ export default function SolutionsPage() {
             </Link>{" "}
             first &mdash; it is on the page, not behind a form.
           </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-slate-100 pt-6 text-sm">
+            <a
+              href="mailto:naveen@unitywebworks.com"
+              className="flex items-center gap-2 text-slate-600 hover:text-[#0b2545]"
+            >
+              <Mail size={15} /> naveen@unitywebworks.com
+            </a>
+            <a
+              href="tel:+917729069137"
+              className="flex items-center gap-2 text-slate-600 hover:text-[#0b2545]"
+            >
+              <PhoneCall size={15} /> +91 77290 69137
+            </a>
+            <a
+              href="https://wa.me/917729069137"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 font-medium text-green-700 hover:text-green-800"
+            >
+              <MessageCircle size={15} /> WhatsApp us
+            </a>
+          </div>
         </div>
       </section>
 

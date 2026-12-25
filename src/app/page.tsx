@@ -978,15 +978,32 @@ export default function MarketingHome() {
 
             <div className="space-y-4">
               {[
-                { icon: Mail, title: "Email Us", lines: ["hello@unitywebworks.com"] },
-                { icon: PhoneCall, title: "Call Us", lines: ["+91 77290 69137"] },
-                { icon: MessageCircle, title: "WhatsApp Support", lines: ["Available via +91 77290 69137"], accent: true },
+                { icon: Mail, title: "Email Us", lines: ["naveen@unitywebworks.com"], href: "mailto:naveen@unitywebworks.com" },
+                { icon: PhoneCall, title: "Call Us", lines: ["+91 77290 69137"], href: "tel:+917729069137" },
+                { icon: MessageCircle, title: "WhatsApp Support", lines: ["Message +91 77290 69137"], href: "https://wa.me/917729069137", accent: true },
                 { icon: Clock, title: "Response Time", lines: ["We respond within 24 business hours"] },
                 { icon: Gift, title: "Free Trial", lines: ["Start your trial before any billing begins"] },
               ].map((c) => {
                 const Icon = c.icon;
+                // A card with an href becomes a link, so tapping it on a phone dials,
+                // opens mail, or opens the WhatsApp chat.
+                const Card = c.href ? "a" : "div";
+                const linkProps = c.href
+                  ? {
+                      href: c.href,
+                      ...(c.href.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {}),
+                    }
+                  : {};
                 return (
-                  <div key={c.title} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+                  <Card
+                    key={c.title}
+                    {...linkProps}
+                    className={`flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 ${
+                      c.href ? "transition hover:border-[#0b2545] hover:shadow-sm" : ""
+                    }`}
+                  >
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white ${
                         c.accent ? "bg-green-600" : "bg-[#0b2545]"
@@ -1002,7 +1019,7 @@ export default function MarketingHome() {
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
 
@@ -1090,11 +1107,31 @@ export default function MarketingHome() {
           <div>
             <h4 className="text-sm font-semibold text-white">Contact</h4>
             <ul className="mt-4 space-y-3 text-sm">
-              <li className="flex items-start gap-2 text-slate-400">
-                <Mail size={15} className="mt-0.5 shrink-0" /> hello@unitywebworks.com
+              <li>
+                <a
+                  href="mailto:naveen@unitywebworks.com"
+                  className="flex items-start gap-2 text-slate-400 hover:text-white"
+                >
+                  <Mail size={15} className="mt-0.5 shrink-0" /> naveen@unitywebworks.com
+                </a>
               </li>
-              <li className="flex items-start gap-2 text-slate-400">
-                <PhoneCall size={15} className="mt-0.5 shrink-0" /> +91 77290 69137
+              <li>
+                <a
+                  href="tel:+917729069137"
+                  className="flex items-start gap-2 text-slate-400 hover:text-white"
+                >
+                  <PhoneCall size={15} className="mt-0.5 shrink-0" /> +91 77290 69137
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://wa.me/917729069137"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2 text-slate-400 hover:text-white"
+                >
+                  <MessageCircle size={15} className="mt-0.5 shrink-0" /> WhatsApp us
+                </a>
               </li>
             </ul>
           </div>

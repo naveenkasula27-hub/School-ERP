@@ -39,7 +39,7 @@ export async function connectWhatsAppNumber(input: {
   const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN;
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!appId || !appSecret || !verifyToken || !host) {
-    return { error: "WhatsApp isn't fully set up on our side. Contact hello@unitywebworks.com." };
+    return { error: "WhatsApp isn't fully set up on our side. Contact naveen@unitywebworks.com." };
   }
 
   const takenByAnother = await prisma.school.count({

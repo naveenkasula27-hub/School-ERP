@@ -116,8 +116,8 @@ export default function PrivacyPolicy() {
         <h2 className="mt-10 text-lg font-semibold text-[#0b2545]">9. Contact</h2>
         <p className="mt-3 leading-relaxed">
           Questions about this policy or a data request can be sent to{" "}
-          <a href="mailto:hello@unitywebworks.com" className="font-medium text-[#0b2545] underline">
-            hello@unitywebworks.com
+          <a href="mailto:naveen@unitywebworks.com" className="font-medium text-[#0b2545] underline">
+            naveen@unitywebworks.com
           </a>{" "}
           or +91 77290 69137.
         </p>
