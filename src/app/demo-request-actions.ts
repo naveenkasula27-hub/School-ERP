@@ -1,6 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { verifyCaptcha } from "@/lib/demo-captcha";
+import { clientIp, takeAttempt } from "@/lib/rate-limit";
 
 export type DemoRequestState = {
   error?: string;
@@ -19,7 +22,7 @@ export async function submitDemoRequest(
   const interestedIn = (formData.get("interestedIn") as string | null)?.trim();
   const message = (formData.get("message") as string | null)?.trim();
   const captchaAnswer = (formData.get("captchaAnswer") as string | null)?.trim();
-  const captchaExpected = (formData.get("captchaExpected") as string | null)?.trim();
+  const captchaToken = (formData.get("captchaToken") as string | null)?.trim();
 
   if (!schoolName || !contactPerson || !mobile || !city || !interestedIn) {
     return { error: "Please fill in all required fields." };
@@ -27,8 +30,16 @@ export async function submitDemoRequest(
   if (!/^\d{10}$/.test(mobile)) {
     return { error: "Enter a valid 10-digit mobile number." };
   }
-  if (captchaAnswer !== captchaExpected) {
+  if (!verifyCaptcha(captchaAnswer, captchaToken)) {
     return { error: "That security answer isn't right — please try again." };
+  }
+
+  // One form is a few seconds of typing, so a burst from one address is not a
+  // person. This is what actually limits a flood; the arithmetic question only
+  // stops the laziest of them.
+  const ip = clientIp(await headers());
+  if (!(await takeAttempt([{ key: `demo-request:${ip}`, max: 5 }]))) {
+    return { error: "Too many requests from here. Please try again in a few minutes." };
   }
 
   await prisma.demoRequest.create({

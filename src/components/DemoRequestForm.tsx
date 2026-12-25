@@ -6,20 +6,35 @@ import { CheckCircle2 } from "lucide-react";
 
 const initialState: DemoRequestState = {};
 
-function generateCaptcha() {
-  const a = 1 + Math.floor(Math.random() * 8);
-  const b = 1 + Math.floor(Math.random() * 8);
-  return { a, b, sum: a + b };
-}
+type Captcha = { a: number; b: number; token: string };
 
 export default function DemoRequestForm() {
   const [state, formAction, pending] = useActionState(submitDemoRequest, initialState);
 
-  // Generated after mount, client-only, to avoid an SSR/client hydration mismatch.
-  const [captcha, setCaptcha] = useState<{ a: number; b: number; sum: number } | null>(null);
+  // The question is the server's: it keeps the answer and sends a signature over
+  // it, so the expected value never reaches the browser. It is fetched rather
+  // than rendered into the page because this page is prerendered once, and a
+  // baked-in question would be the same question for every visitor forever.
+  const [captcha, setCaptcha] = useState<Captcha | null>(null);
+  const [captchaFailed, setCaptchaFailed] = useState(false);
+  const [reload, setReload] = useState(0);
+
   useEffect(() => {
-    setCaptcha(generateCaptcha());
-  }, []);
+    let live = true;
+    fetch("/api/demo-captcha")
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((data: Captcha) => {
+        if (live) setCaptcha(data);
+      })
+      .catch(() => {
+        // Without a question there is nothing to check, so the form stays shut rather
+        // than open. Saying so beats a button that never turns on.
+        if (live) setCaptchaFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [reload]);
 
   if (state?.sent) {
     return (
@@ -128,10 +143,38 @@ export default function DemoRequestForm() {
 
       <div className="mt-4">
         <label className="mb-1 block text-sm font-medium text-slate-700">
-          Security Check: {captcha ? `What is ${captcha.a} + ${captcha.b}?` : "Loading..."}{" "}
+          Security Check:{" "}
+          {captcha
+            ? `What is ${captcha.a} + ${captcha.b}?`
+            : captchaFailed
+              ? "could not be loaded"
+              : "Loading..."}{" "}
           <span className="text-red-500">*</span>
         </label>
-        <input type="hidden" name="captchaExpected" value={captcha?.sum ?? ""} />
+        {captchaFailed && (
+          <p className="mb-2 text-sm text-slate-500">
+            We could not load the security check.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setCaptchaFailed(false);
+                setReload((n) => n + 1);
+              }}
+              className="font-medium text-[#0b2545] underline underline-offset-2"
+            >
+              Try again
+            </button>
+            , or email us at{" "}
+            <a
+              href="mailto:naveen@unitywebworks.com"
+              className="font-medium text-[#0b2545] underline underline-offset-2"
+            >
+              naveen@unitywebworks.com
+            </a>
+            .
+          </p>
+        )}
+        <input type="hidden" name="captchaToken" value={captcha?.token ?? ""} />
         <input
           name="captchaAnswer"
           required
