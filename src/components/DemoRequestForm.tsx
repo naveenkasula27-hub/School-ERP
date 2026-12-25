@@ -29,7 +29,7 @@ export default function DemoRequestForm() {
         </div>
         <h3 className="mt-4 text-lg font-semibold text-[#0b2545]">Request received!</h3>
         <p className="mt-2 max-w-sm text-sm text-slate-500">
-          Thanks for reaching out. Our team will contact you within 24 hours to schedule your demo.
+          Thanks for reaching out. Our team will contact you within one working day to schedule your demo.
         </p>
       </div>
     );

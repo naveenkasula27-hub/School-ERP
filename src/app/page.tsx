@@ -713,11 +713,15 @@ export default function MarketingHome() {
             SIMPLE SETUP
           </span>
           <h2 className="mx-auto mt-4 max-w-xl text-2xl font-bold text-[#0b2545] sm:text-3xl">
-            Your Staff Can Start Using It in One Day
+            Your Staff Can Start Using It in a Day
           </h2>
+          {/* What we control is the configuration, the import and the training, and that
+              is what this promises. WhatsApp goes live when Meta approves the templates,
+              which is Meta's clock and not ours, so no deadline is put on it. */}
           <p className="mx-auto mt-3 max-w-xl text-sm text-slate-500">
-            No complex onboarding. No IT team required. We set up your school and your team is
-            ready to go within 24 hours.
+            No complex onboarding. No IT team required. We configure your school, import your
+            data and train your team in a day. WhatsApp switches on as soon as Meta approves
+            your templates, which usually takes another day or two.
           </p>
 
           <div className="mt-12 flex flex-col items-stretch gap-8 sm:flex-row sm:items-start">
@@ -969,7 +973,7 @@ export default function MarketingHome() {
             Book a Free Demo for Your School
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-center text-sm text-slate-500">
-            Fill in the form and we&apos;ll contact you within 24 hours to schedule a personalised
+            Fill in the form and we&apos;ll contact you within one working day to schedule a personalised
             walkthrough.
           </p>
 
@@ -981,7 +985,7 @@ export default function MarketingHome() {
                 { icon: Mail, title: "Email Us", lines: ["naveen@unitywebworks.com"], href: "mailto:naveen@unitywebworks.com" },
                 { icon: PhoneCall, title: "Call Us", lines: ["+91 77290 69137"], href: "tel:+917729069137" },
                 { icon: MessageCircle, title: "WhatsApp Support", lines: ["Message +91 77290 69137"], href: "https://wa.me/917729069137", accent: true },
-                { icon: Clock, title: "Response Time", lines: ["We respond within 24 business hours"] },
+                { icon: Clock, title: "Response Time", lines: ["We reply within one working day"] },
                 { icon: Gift, title: "Free Trial", lines: ["Start your trial before any billing begins"] },
               ].map((c) => {
                 const Icon = c.icon;
