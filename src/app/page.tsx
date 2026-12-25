@@ -48,6 +48,9 @@ import {
   RefreshCw,
   Ban,
   Headphones,
+  CalendarX,
+  IndianRupee,
+  Zap,
 } from "lucide-react";
 
 function InstagramIcon({ size = 15 }: { size?: number }) {
@@ -134,6 +137,7 @@ const features = [
   { icon: UserPlus, title: "Admission CRM", bg: "bg-violet-50", fg: "text-violet-600", bullets: ["Enquiry capture from every source", "Enquiry status pipeline", "Follow-up tracking", "Walk-in & referral logging"] },
   { icon: Wallet, title: "Fee Management", bg: "bg-amber-50", fg: "text-amber-600", bullets: ["Class-wise fee structures", "Dues & defaulter tracking", "Digital receipts", "Automatic WhatsApp reminders"] },
   { icon: CalendarCheck, title: "Attendance", bg: "bg-cyan-50", fg: "text-cyan-600", bullets: ["Daily class attendance", "Instant absence alerts", "Per-student attendance history", "Present / absent reports"] },
+  { icon: CalendarX, title: "Leave Applications", bg: "bg-orange-50", fg: "text-orange-600", bullets: ["Parents apply inside WhatsApp", "No app and no call to the office", "Staff approve or reject in one tap", "Approved leave fills the register"] },
   { icon: CalendarDays, title: "Timetable & Academics", bg: "bg-rose-50", fg: "text-rose-600", bullets: ["Class & section timetable builder", "Subject & teacher allocation", "Academic year management", "Holiday & event calendar"] },
   { icon: BookOpen, title: "Homework & Assignments", bg: "bg-indigo-50", fg: "text-indigo-600", bullets: ["Homework assigned per section", "Instant WhatsApp notification", "Due-date tracking", "Subject-wise homework log"] },
   { icon: Bus, title: "Transport", bg: "bg-orange-50", fg: "text-orange-600", bullets: ["Route management", "Transport fee per route", "Student-route assignment", "Transport fee in student ledger"] },
@@ -197,13 +201,13 @@ const faqs = [
   },
   {
     q: "What does it cost?",
-    a: "We price per school based on the modules you need. Message us on WhatsApp or email and we'll share a straightforward quote.",
+    a: "\u20b920,000 once to set your school up and import your data, then a flat monthly fee by size: \u20b92,999 up to 300 students, \u20b95,999 up to 800, \u20b98,999 up to 1,500, and a quote above that or for several branches. Pay yearly and two months are free. Meta bills the school separately for WhatsApp messages, at its own rates. All prices exclude 18% GST.",
   },
 ];
 
 export default function MarketingHome() {
   return (
-    <div className="min-h-screen bg-white font-[Poppins,sans-serif]">
+    <div className="erp-home min-h-screen bg-white font-[Poppins,sans-serif]">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
@@ -220,6 +224,7 @@ export default function MarketingHome() {
             <Link href="/solutions" className="hover:text-[#0b2545]">Solutions</Link>
             <a href="#why" className="hover:text-[#0b2545]">Why Us</a>
             <a href="#compare" className="hover:text-[#0b2545]">Compare</a>
+            <a href="#pricing" className="hover:text-[#0b2545]">Pricing</a>
             <a href="#faq" className="hover:text-[#0b2545]">FAQ</a>
             <a href="#contact" className="hover:text-[#0b2545]">Contact</a>
           </nav>
@@ -241,8 +246,9 @@ export default function MarketingHome() {
       </header>
 
       {/* Hero */}
-      <section className="bg-gradient-to-b from-[#0b2545] to-[#123a6b] px-6 py-20 text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+      <section className="erp-glow relative overflow-hidden bg-gradient-to-b from-[#0b2545] to-[#123a6b] px-6 py-20 text-white">
+        <div className="erp-dots pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
           <div className="text-center lg:text-left">
             <span className="inline-block rounded-full bg-white/10 px-4 py-1 text-xs font-semibold tracking-wide text-orange-300">
               BUILD · GROW · AUTOMATE
@@ -254,6 +260,17 @@ export default function MarketingHome() {
               UnityWebWorks School ERP helps schools manage admissions, fees, attendance and
               academics — with WhatsApp built into every workflow, not bolted on as an afterthought.
             </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+              {["Your own WhatsApp number", "Leave applications in WhatsApp", "24\u00d77 AI assistant", "UDISE+ export"].map((c) => (
+                <span
+                  key={c}
+                  className="erp-float rounded-full border border-white/25 px-3 py-1 text-xs font-semibold text-white/90"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
               <a
                 href="#contact"
@@ -277,7 +294,7 @@ export default function MarketingHome() {
 
             <div className="mx-auto mt-14 grid max-w-xl grid-cols-3 gap-6 border-t border-white/10 pt-8 lg:mx-0">
               <div>
-                <div className="text-2xl font-bold text-orange-300">14</div>
+                <div className="text-2xl font-bold text-orange-300">15</div>
                 <div className="mt-1 text-xs text-slate-300">Modules Built</div>
               </div>
               <div>
@@ -344,7 +361,7 @@ export default function MarketingHome() {
                   {[40, 55, 35, 70, 60, 85, 65, 95].map((h, i) => (
                     <div
                       key={i}
-                      className="flex-1 rounded-t bg-gradient-to-t from-[#0b2545] to-orange-400"
+                      className="erp-bar flex-1 rounded-t bg-gradient-to-t from-[#0b2545] to-orange-400"
                       style={{ height: `${h}%` }}
                     />
                   ))}
@@ -467,6 +484,82 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* Leave applications: the one thing no competitor in this market does */}
+      <section id="leave" className="relative overflow-hidden bg-[#0b2545] px-6 py-20 text-white">
+        <div className="erp-dots pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
+        <div className="relative mx-auto max-w-6xl">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold tracking-widest text-orange-300 uppercase">
+              New
+            </span>
+            <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
+              Parents apply for leave without leaving WhatsApp
+            </h2>
+            <p className="mt-4 text-slate-300">
+              A parent messages to say their child will be away. Instead of a phone call to the
+              office and a note in a register, they get a short form that opens inside WhatsApp,
+              with their own children already listed. No app to install, nothing to sign in to.
+            </p>
+          </div>
+
+          <ol className="mt-12 grid gap-8 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { n: 1, t: "A parent messages", d: "\u201cMy son will not come tomorrow.\u201d" },
+              { n: 2, t: "The form arrives", d: "With their children already in the list." },
+              { n: 3, t: "They fill it in", d: "Reason, dates and a note, inside WhatsApp." },
+              { n: 4, t: "A teacher decides", d: "Approve or reject, in one tap." },
+              { n: 5, t: "The register updates", d: "And no absence alert is sent for that day." },
+            ].map((step, i, all) => (
+              <li key={step.n} className="erp-step relative text-center sm:text-left">
+                {i < all.length - 1 && (
+                  <span
+                    className="erp-track absolute top-6 left-[calc(50%+34px)] hidden h-0.5 w-[calc(100%-56px)] lg:block"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="erp-ping mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-orange-500 text-base font-bold text-[#0b2545] sm:mx-0">
+                  {step.n}
+                </span>
+                <h3 className="mt-4 text-sm font-semibold text-white">{step.t}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{step.d}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-3">
+            {[
+              {
+                icon: Zap,
+                t: "Nothing to install",
+                d: "It runs on the WhatsApp a parent already has. That is the whole reason they use it.",
+              },
+              {
+                icon: ShieldCheck,
+                t: "Only their own children",
+                d: "A parent can only apply for a child registered to their number. The form checks it, not the phone.",
+              },
+              {
+                icon: CalendarCheck,
+                t: "The register stays honest",
+                d: "Approved leave is written onto attendance, and the absence alert is suppressed for those days.",
+              },
+            ].map((c) => {
+              const Icon = c.icon;
+              return (
+                <div
+                  key={c.t}
+                  className="erp-lift rounded-2xl border border-white/15 bg-white/5 p-6"
+                >
+                  <Icon size={20} className="text-orange-300" />
+                  <h3 className="mt-3 text-sm font-semibold text-white">{c.t}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">{c.d}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* WhatsApp-first phone mockup */}
       <section className="bg-gradient-to-br from-green-700 via-green-600 to-[#0b2545] px-6 py-20 text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
@@ -519,7 +612,7 @@ export default function MarketingHome() {
                   </div>
                 </div>
                 <div className="space-y-2 p-3">
-                  <div className="ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
+                  <div className="erp-msg ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
                     <span className="font-semibold text-blue-700">💰 Fee Reminder</span>
                     <p className="mt-1">
                       Dear Parent, fee for the current term is due. Please pay at the school office
@@ -527,7 +620,7 @@ export default function MarketingHome() {
                     </p>
                     <div className="mt-1 text-right text-[9px] text-slate-400">10:32 AM</div>
                   </div>
-                  <div className="ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
+                  <div className="erp-msg ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
                     <span className="font-semibold text-blue-700">📋 Attendance Alert</span>
                     <p className="mt-1">
                       Your ward was marked absent today. Please contact the class teacher if this
@@ -535,11 +628,16 @@ export default function MarketingHome() {
                     </p>
                     <div className="mt-1 text-right text-[9px] text-slate-400">11:15 AM</div>
                   </div>
-                  <div className="mr-auto max-w-[75%] rounded-lg rounded-tl-none bg-green-100 p-2 text-[10px] text-slate-700 shadow-sm">
+                  <div className="erp-msg mr-auto max-w-[75%] rounded-lg rounded-tl-none bg-green-100 p-2 text-[10px] text-slate-700 shadow-sm">
                     What is the current fee balance?
                     <div className="mt-1 text-right text-[9px] text-slate-400">11:20 AM</div>
                   </div>
-                  <div className="ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
+                  <div className="erp-typing mr-auto flex w-14 gap-1 rounded-lg rounded-tl-none bg-white p-2.5 shadow-sm" aria-hidden="true">
+                    <span className="erp-dot h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <span className="erp-dot h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <span className="erp-dot h-1.5 w-1.5 rounded-full bg-slate-400" />
+                  </div>
+                  <div className="erp-msg ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-white p-2 text-[10px] text-slate-700 shadow-sm">
                     <span className="font-semibold text-purple-700">🤖 AI Assistant</span>
                     <p className="mt-1">
                       The outstanding fee balance is ₹3,000. Please visit the school office for
@@ -559,7 +657,7 @@ export default function MarketingHome() {
               </div>
             </div>
             <p className="mt-3 text-center text-xs text-green-50/70">
-              Demo mockup — delivered via WhatsApp Business API once connected
+              Example conversation — sent from your school’s own number once connected
             </p>
           </div>
         </div>
@@ -685,6 +783,85 @@ export default function MarketingHome() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="bg-slate-50 px-6 py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="text-xs font-semibold tracking-widest text-orange-600 uppercase">
+              Pricing
+            </span>
+            <h2 className="mt-3 text-3xl font-bold text-[#0b2545]">What a school pays</h2>
+            <p className="mt-4 text-slate-600">
+              One flat fee for the school, not a per-student meter that climbs every admission
+              season. WhatsApp, the AI assistant and all fifteen modules are included &mdash; there
+              is no separate messaging add-on.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { size: "Up to 300 students", price: "\u20b92,999", who: "Small schools, pre-schools and coaching centres" },
+              { size: "301 \u2013 800 students", price: "\u20b95,999", who: "The usual size of a CBSE or state-board school", pick: true },
+              { size: "801 \u2013 1,500 students", price: "\u20b98,999", who: "Larger schools with several sections per class" },
+              { size: "Above 1,500", price: "Let\u2019s talk", who: "Priced per branch, with one dashboard across all of them" },
+            ].map((tier) => (
+              <div
+                key={tier.size}
+                className={`erp-lift rounded-2xl border bg-white p-6 ${
+                  tier.pick ? "border-[#0b2545] shadow-lg" : "border-slate-200"
+                }`}
+              >
+                <p className="text-xs font-semibold tracking-wide text-orange-600 uppercase">
+                  {tier.size}
+                </p>
+                <p className="mt-3 text-3xl font-bold text-[#0b2545]">{tier.price}</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  {tier.price.startsWith("\u20b9") ? "per month" : "or multi-branch"}
+                </p>
+                <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-600">
+                  {tier.who}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-slate-200 border-l-4 border-l-orange-500 bg-white p-6">
+            <div className="grid gap-5 sm:grid-cols-3">
+              <div>
+                <div className="flex items-center gap-2 text-[#0b2545]">
+                  <IndianRupee size={16} className="text-orange-500" />
+                  <span className="text-sm font-semibold">Setup is &#8377;20,000, once</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Configuring your classes, sections, fee heads and exam pattern, importing your
+                  existing data from Excel, connecting your WhatsApp number, and training staff.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-[#0b2545]">
+                  <Gift size={16} className="text-orange-500" />
+                  <span className="text-sm font-semibold">Pay yearly, get two months</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  An annual plan costs ten months, not twelve. Monthly can be stopped any time, and
+                  your data is exported to you if you leave.
+                </p>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 text-[#0b2545]">
+                  <MessageCircle size={16} className="text-orange-500" />
+                  <span className="text-sm font-semibold">Messages are not ours to charge for</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Meta bills your school directly at its own published rates, and we add no markup.
+                  All prices exclude 18% GST.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

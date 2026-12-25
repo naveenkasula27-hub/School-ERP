@@ -24,3 +24,171 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ---------------------------------------------------------------------------
+   Marketing home (src/app/page.tsx). Scoped under .erp-home so none of it can
+   reach the dashboard or the parent portal. Pure CSS: the page is a server
+   component and ships no JavaScript for any of this.
+   --------------------------------------------------------------------------- */
+
+.erp-home .erp-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.17) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* A slow orange glow behind the hero, so the fold is not a flat rectangle. */
+.erp-home .erp-glow::after {
+  content: "";
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  right: -180px;
+  top: -240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.38), transparent 62%);
+  animation: erpDrift 16s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes erpDrift {
+  to {
+    transform: translate(-70px, 60px) scale(1.12);
+  }
+}
+
+.erp-home .erp-float {
+  animation: erpFloat 6s ease-in-out infinite;
+}
+.erp-home .erp-float:nth-child(2) { animation-delay: 0.6s; }
+.erp-home .erp-float:nth-child(3) { animation-delay: 1.2s; }
+.erp-home .erp-float:nth-child(4) { animation-delay: 1.8s; }
+
+@keyframes erpFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* The hero conversation plays itself, so a visitor watches an automated reply
+   happen rather than reading a screenshot of one. */
+.erp-home .erp-msg {
+  opacity: 0;
+  animation: erpPop 0.5s ease-out forwards;
+}
+.erp-home .erp-msg:nth-of-type(1) { animation-delay: 0.3s; }
+.erp-home .erp-msg:nth-of-type(2) { animation-delay: 1.2s; }
+.erp-home .erp-msg:nth-of-type(3) { animation-delay: 2.1s; }
+/* The typing bubble sits between the question and the answer, so the reply is
+   the fifth element of its type, not the fourth. */
+.erp-home .erp-msg:nth-of-type(5) { animation-delay: 3.6s; }
+
+@keyframes erpPop {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.erp-home .erp-typing {
+  opacity: 0;
+  animation: erpShow 0.3s ease forwards 2.8s, erpHide 0.3s ease forwards 3.6s;
+}
+@keyframes erpShow { to { opacity: 1; } }
+@keyframes erpHide { to { opacity: 0; } }
+
+.erp-home .erp-dot {
+  animation: erpBlink 1.1s infinite;
+}
+.erp-home .erp-dot:nth-child(2) { animation-delay: 0.18s; }
+.erp-home .erp-dot:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes erpBlink {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+
+/* Cards lift on hover. Nothing moves on its own below the fold. */
+.erp-home .erp-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.erp-home .erp-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px -30px rgba(11, 37, 69, 0.55);
+}
+
+/* The step markers in the absence flow pulse in sequence, left to right, so the
+   order reads as an order. */
+.erp-home .erp-ping {
+  position: relative;
+}
+.erp-home .erp-ping::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid rgba(249, 115, 22, 0.55);
+  opacity: 0;
+  animation: erpPing 3s ease-out infinite;
+}
+.erp-home .erp-step:nth-child(2) .erp-ping::after { animation-delay: 0.4s; }
+.erp-home .erp-step:nth-child(3) .erp-ping::after { animation-delay: 0.8s; }
+.erp-home .erp-step:nth-child(4) .erp-ping::after { animation-delay: 1.2s; }
+.erp-home .erp-step:nth-child(5) .erp-ping::after { animation-delay: 1.6s; }
+
+@keyframes erpPing {
+  0% { transform: scale(0.92); opacity: 0.8; }
+  60% { transform: scale(1.14); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* The dashed connector between steps, drawn so it reads as flow and not rule. */
+.erp-home .erp-track {
+  background: repeating-linear-gradient(90deg, #f97316 0 8px, transparent 8px 15px);
+}
+
+/* Fee bars grow once, on load. */
+.erp-home .erp-bar {
+  transform-origin: bottom;
+  animation: erpGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.erp-home .erp-bar:nth-child(2) { animation-delay: 0.08s; }
+.erp-home .erp-bar:nth-child(3) { animation-delay: 0.16s; }
+.erp-home .erp-bar:nth-child(4) { animation-delay: 0.24s; }
+.erp-home .erp-bar:nth-child(5) { animation-delay: 0.32s; }
+.erp-home .erp-bar:nth-child(6) { animation-delay: 0.4s; }
+.erp-home .erp-bar:nth-child(7) { animation-delay: 0.48s; }
+.erp-home .erp-bar:nth-child(8) { animation-delay: 0.56s; }
+
+@keyframes erpGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* A live dot on the demo card. */
+.erp-home .erp-live::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  margin-right: 6px;
+  animation: erpLive 1.8s infinite;
+}
+@keyframes erpLive {
+  70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erp-home .erp-glow::after,
+  .erp-home .erp-float,
+  .erp-home .erp-ping::after,
+  .erp-home .erp-bar,
+  .erp-home .erp-live::before {
+    animation: none !important;
+  }
+  .erp-home .erp-msg {
+    animation: none !important;
+    opacity: 1;
+  }
+  .erp-home .erp-typing { display: none; }
+  .erp-home .erp-lift:hover { transform: none; }
+}
