@@ -1,6 +1,8 @@
 "use server";
 
+import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
+import { nextAdmissionNumber } from "@/lib/admission-number";
 import { requireSchoolId } from "@/lib/session";
 import { assertEnquiry, assertSection } from "@/lib/ownership";
 import { revalidatePath } from "next/cache";
@@ -22,30 +24,45 @@ export async function createStudent(formData: FormData) {
   if (sectionId) await assertSection(schoolId, sectionId);
   if (enquiryId) await assertEnquiry(schoolId, enquiryId);
 
-  // Auto-generate the next admission number for this school.
-  const lastStudent = await prisma.student.findFirst({
-    where: { schoolId },
-    orderBy: { createdAt: "desc" },
+  const school = await prisma.school.findUniqueOrThrow({
+    where: { id: schoolId },
+    select: { name: true },
   });
-  const nextNumber = lastStudent
-    ? parseInt(lastStudent.admissionNumber.replace(/\D/g, ""), 10) + 1
-    : 1001;
-  const admissionNumber = `SPS${nextNumber}`;
 
-  await prisma.student.create({
-    data: {
-      admissionNumber,
-      firstName,
-      lastName,
-      dob: dobRaw ? new Date(dobRaw) : null,
-      gender,
-      guardianName,
-      guardianPhone,
-      sectionId,
-      rollNumber: rollNumberRaw ? parseInt(rollNumberRaw, 10) : null,
-      schoolId,
-    },
-  });
+  // Auto-generate the next admission number for this school. Retry if two
+  // admissions are saved at the same moment and both pick the same number.
+  for (let attempt = 0; ; attempt++) {
+    const existing = await prisma.student.findMany({
+      where: { schoolId },
+      select: { admissionNumber: true },
+    });
+    const admissionNumber = nextAdmissionNumber(
+      school.name,
+      existing.map((s) => s.admissionNumber),
+    );
+
+    try {
+      await prisma.student.create({
+        data: {
+          admissionNumber,
+          firstName,
+          lastName,
+          dob: dobRaw ? new Date(dobRaw) : null,
+          gender,
+          guardianName,
+          guardianPhone,
+          sectionId,
+          rollNumber: rollNumberRaw ? parseInt(rollNumberRaw, 10) : null,
+          schoolId,
+        },
+      });
+      break;
+    } catch (err) {
+      const duplicate =
+        err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
+      if (!duplicate || attempt >= 2) throw err;
+    }
+  }
 
   if (enquiryId) {
     await prisma.enquiry.update({
