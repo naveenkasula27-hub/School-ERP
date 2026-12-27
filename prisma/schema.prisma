@@ -52,6 +52,7 @@ model School {
   examTerms    ExamTerm[]
   gradeBands   GradeBand[]
   leaveApplications LeaveApplication[]
+  circulars    Circular[]
 }
 
 enum Role {
@@ -302,6 +303,30 @@ model WhatsAppLog {
   message   String
   sentAt    DateTime            @default(now())
   success   Boolean             @default(true)
+}
+
+// ---------- Circulars (school-written notices to parents) ----------
+
+model Circular {
+  id       String @id @default(cuid())
+  schoolId String
+  school   School @relation(fields: [schoolId], references: [id])
+
+  title   String
+  message String
+
+  // Who it went to. Both null means every parent in the school.
+  classId   String?
+  sectionId String?
+  audience  String // human-readable, e.g. "All parents" or "Class 6-A"
+
+  sentCount   Int @default(0)
+  failedCount Int @default(0)
+
+  sentById String?
+  sentAt   DateTime @default(now())
+
+  @@index([schoolId, sentAt])
 }
 
 // ---------- Admission CRM (Phase 2) ----------
